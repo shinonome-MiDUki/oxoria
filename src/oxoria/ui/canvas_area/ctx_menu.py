@@ -10,6 +10,7 @@ from PySide6.QtGui import QCursor
 from oxoria.ui.canvas_area.canvas import MainCanvas
 from oxoria.ui.canvas_area.graphics_item import ImageItem
 from oxoria.ui.canvas_area.memo_item import MemoItem
+from oxoria.ui.canvas_area.group_item import ImageGroupItem
 from oxoria.cmd.std_cv_cmd import CvProcessAPI as CvAPI
 from oxoria.cmd.canvas_api import CanvasAPI
 
@@ -33,6 +34,12 @@ class CanvasCtxMenu(MainCanvas):
         move_layer_down_action.triggered.connect(lambda: self.move_layer(unit=-1))
         grouping_action = menu.addAction('Group items')
         grouping_action.triggered.connect(lambda: self.group_items())
+        selected_items = self.scene().selectedItems()
+        grouping_action.setEnabled(len(selected_items) >= 2)
+        ungrouping_action = menu.addAction('Ungroup items')
+        ungrouping_action.triggered.connect(lambda: self.ungroup_items())
+        ungrouping_action.setEnabled(
+            any(isinstance(item, ImageGroupItem) for item in selected_items))
         memo_action = menu.addAction('Add memo')
         memo_action.triggered.connect(lambda: self.add_memo_paper())
         menu.addSeparator()
@@ -74,8 +81,11 @@ class CanvasCtxMenu(MainCanvas):
     def group_items(self):
         CanvasAPI().group_selected()
 
+    def ungroup_items(self):
+        CanvasAPI().ungroup_selected()
+
     def move_layer(self, unit: int):
-        selected_item = CanvasAPI().get_selected()
+        selected_item = self.scene().selectedItems()
         for item in selected_item:
             current_z = item.zValue()
             item.setZValue(current_z + unit)

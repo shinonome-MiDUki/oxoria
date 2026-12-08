@@ -3,7 +3,8 @@ import math
 from pathlib import Path
 
 from PySide6.QtWidgets import (
-    QGraphicsView, QGraphicsScene, QDialog
+    QGraphicsView, QGraphicsScene, QDialog,
+    QGraphicsTextItem, QColorDialog
 )
 from PySide6.QtCore import (
     Qt, QPoint, QLineF
@@ -189,8 +190,29 @@ class MainCanvas(QGraphicsView):
             self.handle_file_drop(img_path, event)
         event.acceptProposedAction()
 
+    def is_editing_text(self) -> bool:
+        item = self.scene().focusItem()
+        return (isinstance(item, QGraphicsTextItem) and
+                item.textInteractionFlags() != Qt.TextInteractionFlag.NoTextInteraction)
+
+    def choose_group_color(self) -> bool:
+        canvas_api = CanvasAPI()
+        groups = canvas_api.get_selected_groups()
+        if not groups:
+            return False
+        color = QColorDialog.getColor(groups[0].frame_color, self, "Group frame color")
+        if color.isValid():
+            canvas_api.set_group_color(color)
+        return True
+
     def keyPressEvent(self, event):
         modifiers = event.modifiers()
+        if (event.key() == Qt.Key.Key_C 
+            and modifiers == Qt.KeyboardModifier.NoModifier
+            and not self.is_editing_text()
+            and self.choose_group_color()):
+            event.accept()
+            return
         if modifiers & Qt.KeyboardModifier.ControlModifier:
             factor = 1.0
             if event.key() == Qt.Key_Semicolon:

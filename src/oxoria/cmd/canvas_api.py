@@ -3,13 +3,14 @@ import json
 import shutil
 from pathlib import Path
 
-from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QPixmap, QColor
 from PySide6.QtCore import Qt, QPointF
 
 from oxoria.ui.ui_var import UI_Var
 from oxoria.global_var import GBVar
 from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.ui.canvas_area.graphics_item import ImageItem
+from oxoria.ui.canvas_area.group_item import ImageGroupItem
 
 class CanvasAPI:
     def __init__(self):
@@ -28,8 +29,8 @@ class CanvasAPI:
             pointer = graphics_item.pointer
             size_h = graphics_item.img_h
             size_w = graphics_item.img_w
-            pos_x = graphics_item.pos().x()
-            pos_y = graphics_item.pos().y()
+            pos_x = graphics_item.scenePos().x()
+            pos_y = graphics_item.scenePos().y()
             save_dict[pointer] = {
                 "size_h" : size_h,
                 "size_w" : size_w,
@@ -54,7 +55,8 @@ class CanvasAPI:
         if main_canvas is None: 
             return
         for graphics_item in main_canvas.scene().items():
-            main_canvas.scene().removeItem(graphics_item)
+            if graphics_item.parentItem() is None:
+                main_canvas.scene().removeItem(graphics_item)
         GBVar.OPENED_FILE = None
 
     def wrap_canvas(self,
@@ -97,16 +99,68 @@ class CanvasAPI:
         if main_canvas is None: 
             return
         for item in items_to_delete:
+            group = item.group()
+            if isinstance(group, ImageGroupItem):
+                group.release_member(item)
+                if len(group.members()) < 2:
+                    group.dissolve()
             main_canvas.scene().removeItem(item)
         
     def get_selected(self) -> list[ImageItem]:
         main_canvas = UI_Var.MAIN_CANVAS
-        selected_items = main_canvas.scene().selectedItems()
+        selected_items = []
+        for item in main_canvas.scene().selectedItems():
+            if isinstance(item, ImageGroupItem):
+                selected_items.extend(item.members())
+            else:
+                selected_items.append(item)
         return selected_items
     
     def group_selected(self) -> None:
-        main_canvas_scene = UI_Var.MAIN_CANVAS.scene()
-        main_canvas_scene.createItemGroup(main_canvas_scene.selectedItems())
+        main_canvas = UI_Var.MAIN_CANVAS
+        if main_canvas is None: 
+            return
+        scene = main_canvas.scene()
+        selected_items = scene.selectedItems()
+        if len(selected_items) < 2:
+            return
+        ordered_items = [item for item in scene.items(Qt.SortOrder.AscendingOrder)
+                         if item in selected_items]
+        members = []
+        frame_color = None
+        for item in ordered_items:
+            if isinstance(item, ImageGroupItem):
+                frame_color = item.frame_color
+                members.extend(item.dissolve())
+            else:
+                members.append(item)
+        group = ImageGroupItem()
+        if frame_color is not None:
+            group.set_frame_color(frame_color)
+        scene.addItem(group)
+        group.setZValue(max(item.zValue() for item in members))
+        for item in members:
+            group.add_member(item)
+        group.setSelected(True)
+
+    def ungroup_selected(self) -> None:
+        main_canvas = UI_Var.MAIN_CANVAS
+        if main_canvas is None: 
+            return
+        for item in main_canvas.scene().selectedItems():
+            if isinstance(item, ImageGroupItem):
+                item.dissolve()
+
+    def get_selected_groups(self) -> list[ImageGroupItem]:
+        main_canvas = UI_Var.MAIN_CANVAS
+        if main_canvas is None: 
+            return []
+        return [item for item in main_canvas.scene().selectedItems()
+                if isinstance(item, ImageGroupItem)]
+
+    def set_group_color(self, color: QColor | str) -> None:
+        for group in self.get_selected_groups():
+            group.set_frame_color(QColor(color))
 
     def is_anything_selected(self) -> bool:
         return True if self.get_selected() else False
@@ -123,4 +177,6 @@ class CanvasAPI:
                    ) -> None:
         image_item.base_pixmap = pixmap
         scaled_img = ImageItem.scale_pixmap(pixmap)
+        if image_item.group() is not None:
+            image_item.group().prepareGeometryChange()
         image_item.setPixmap(scaled_img)

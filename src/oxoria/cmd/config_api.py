@@ -73,6 +73,9 @@ class EditorConfigAPI:
     command_line_text_color : str = "#FFFFFF"
     command_line_bg_color : str = "#303030"
     splitter_handle_width : int = 10
+    group_frame_color : str = "#F5A623"
+    group_frame_thickness : float = 20.0
+    group_frame_padding : int = 40
 
     @classmethod
     def init_config(cls) :

@@ -20,7 +20,14 @@
             }
         },
         "Images": {
-
+            "Group": {
+                "action": "canvas.group_selected()",
+                "shortcut": "Ctrl+G"
+            },
+            "Ungroup": {
+                "action": "canvas.ungroup_selected()",
+                "shortcut": "Ctrl+Shift+G"
+            }
         },
         "Canvas": {
 
@@ -75,6 +82,9 @@
         "memo_text_margin" : 20,
         "command_line_text_color" : "#FFFFFF",
         "command_line_bg_color" : "#303030",
-        "splitter_handle_width" : 10
+        "splitter_handle_width" : 10,
+        "group_frame_color" : "#F5A623",
+        "group_frame_thickness" : 20.0,
+        "group_frame_padding" : 40
     }
 }

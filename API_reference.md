@@ -351,7 +351,7 @@ Removes a list of `ImageItem` instances from the canvas scene.
 
 ### `get_selected`
 
-Returns a list of currently selected items on the canvas.
+Returns a list of currently selected items on the canvas. A selected group is expanded into its members.
 
 | | |
 |---|---|
@@ -362,11 +362,46 @@ Returns a list of currently selected items on the canvas.
 
 ### `group_selected`
 
-Groups all currently selected items into a single `QGraphicsItemGroup`.
+Groups all currently selected items into a single `ImageGroupItem` that is selected and moved as one.
 
 | | |
 |---|---|
 | **Signature** | `group_selected(self) -> None` |
+| **Returns** | `None` |
+| **Notes** | Does nothing unless at least two items are selected (a group counts as one). Selected groups are merged into the new group, not nested. |
+
+---
+
+### `get_selected_groups`
+
+Returns the currently selected groups.
+
+| | |
+|---|---|
+| **Signature** | `get_selected_groups(self) -> list[ImageGroupItem]` |
+| **Returns** | `list[ImageGroupItem]` — selected groups |
+
+---
+
+### `set_group_color`
+
+Changes the frame color of all selected groups.
+
+| | |
+|---|---|
+| **Signature** | `set_group_color(self, color: QColor \| str) -> None` |
+| **Arguments** | `color: QColor \| str` — new frame color |
+| **Returns** | `None` |
+
+---
+
+### `ungroup_selected`
+
+Dissolves all currently selected groups. The former members stay selected.
+
+| | |
+|---|---|
+| **Signature** | `ungroup_selected(self) -> None` |
 | **Returns** | `None` |
 
 ---

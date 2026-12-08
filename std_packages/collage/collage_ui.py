@@ -11,6 +11,7 @@ from PySide6.QtCore import (
 )
 
 from oxoria.cmd.canvas_api import CanvasAPI
+from oxoria.ui.canvas_area.graphics_item import ImageItem
 
 import grabcut_cv
 
@@ -64,7 +65,8 @@ class CollagePluginUi(QDialog):
     def draw_ui(self):
         self.setWindowTitle("CollagePlugin")
         self.setModal(True)
-        selected_item_ls = self.canvas_api.get_selected()
+        selected_item_ls = [item for item in self.canvas_api.get_selected()
+                            if isinstance(item, ImageItem)]
         if not selected_item_ls:
             return
         self.selected_item = selected_item_ls[0]

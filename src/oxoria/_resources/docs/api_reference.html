@@ -502,7 +502,7 @@ def my_func(*args, cv_img: np.ndarray = None) -> np.ndarray:
       </div>
       <div class="method-body">
         <div class="sig-block">get_selected(self) -> list[ImageItem]</div>
-        <p class="method-desc">Returns a list of currently selected items on the canvas.</p>
+        <p class="method-desc">Returns a list of currently selected items on the canvas. A selected group is expanded into its members.</p>
         <table>
           <tr><th>Returns</th><th></th></tr>
           <tr><td><span class="return-type">list[ImageItem]</span></td><td>Currently selected scene items</td></tr>
@@ -517,7 +517,40 @@ def my_func(*args, cv_img: np.ndarray = None) -> np.ndarray:
       </div>
       <div class="method-body">
         <div class="sig-block">group_selected(self) -> None</div>
-        <p class="method-desc">Groups all currently selected items into a single <code>QGraphicsItemGroup</code>.</p>
+        <p class="method-desc">Groups all currently selected items into a single <code>ImageGroupItem</code> that is selected and moved as one. Does nothing unless at least two items are selected; selected groups are merged, not nested.</p>
+      </div>
+    </div>
+
+    <div class="method">
+      <div class="method-header" onclick="toggle(this)">
+        <span class="method-name">ungroup_selected</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="method-body">
+        <div class="sig-block">ungroup_selected(self) -> None</div>
+        <p class="method-desc">Dissolves all currently selected groups. The former members stay selected.</p>
+      </div>
+    </div>
+
+    <div class="method">
+      <div class="method-header" onclick="toggle(this)">
+        <span class="method-name">get_selected_groups</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="method-body">
+        <div class="sig-block">get_selected_groups(self) -> list[ImageGroupItem]</div>
+        <p class="method-desc">Returns the currently selected groups.</p>
+      </div>
+    </div>
+
+    <div class="method">
+      <div class="method-header" onclick="toggle(this)">
+        <span class="method-name">set_group_color</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="method-body">
+        <div class="sig-block">set_group_color(self, color: QColor | str) -> None</div>
+        <p class="method-desc">Changes the frame color of all selected groups.</p>
       </div>
     </div>
 
@@ -1371,7 +1404,7 @@ const data=[
   {file:'cv_api',label:'cv_api.py',methods:['opencv_convert']},
   {file:'std_cv_cmd',label:'std_cv_cmd.py',methods:['to_blackwhite','recover_color','denoise_img','custom_operation']},
   {file:'std_menu_cmd',label:'std_menu_cmd.py',methods:['__init__','save_as','save_file','open_resource','new_canvas','open_oxoria_file','export_canvas','new_window','quit_app','force_quit_app','open_api_ref','open_settings','install_plugin','test']},
-  {file:'canvas_api',label:'canvas_api.py',methods:['make_oxoria_file','open_resource_on_canvas','clear_canvas','wrap_canvas','delete_item','get_selected','group_selected','is_anything_selected','set_to_origin','set_pixmap']},
+  {file:'canvas_api',label:'canvas_api.py',methods:['make_oxoria_file','open_resource_on_canvas','clear_canvas','wrap_canvas','delete_item','get_selected','group_selected','ungroup_selected','get_selected_groups','set_group_color','is_anything_selected','set_to_origin','set_pixmap']},
   {file:'io_api',label:'io_api.py',methods:['save_oxoria_file','open_oxoria_file']},
   {file:'package_api',label:'package_api.py',methods:['__init__','launch_plugin','install_plugin','install_from_browser']},
   {file:'app_api',label:'app_api.py',methods:['run_capture_monitor','open_new_window','quit_app','get_command_stack','mycommand','get_mycommand','get_data_dir','get_app_folder_dir','get_gbvar','make_menu_item','oxoprint']},
