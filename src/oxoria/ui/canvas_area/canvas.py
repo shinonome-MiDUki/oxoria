@@ -118,6 +118,17 @@ class MainCanvas(QGraphicsView):
         else:
             super().mouseReleaseEvent(event)
 
+    def wheelEvent(self, event):
+        delta = event.angleDelta().y()
+        if delta == 0:
+            super().wheelEvent(event)
+            return
+        current = self.transform().m11()
+        target = current * (1.0 + Cfg.editor_config().scaling_step) ** (delta / 120)
+        target = max(min(current, 0.01), min(max(current, 5.0), target))
+        self.scale(target / current, target / current)
+        event.accept()
+
     def dragEnterEvent(self, event):
         if (event.mimeData().hasUrls() or 
             event.mimeData().hasFormat("application/oxoria_resources")):
