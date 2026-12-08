@@ -1,6 +1,6 @@
 # Oxoria 🎨
 
-> A modern, open-source reference management tool for artists and 3D creators.
+> A modern, open-source reference management tool for creators.
 
 ![OXORIA](src/oxoria/_resources/assets/initial_image.jpg)
 ---
@@ -15,11 +15,14 @@ Oxoria is a feature-rich reference management tool designed for digital artists 
 
 ## ✨ Key Features
 
+### 🗂️ Image Grouping
+Group images on the canvas to select, move, delete and re-layer them as one. Every group has its own frame, and you can give each one a different color. Groups and their colors are saved in the `.oxoria` file.
+
 ### 🔍 Semantic Search
 Find references by meaning, not just filename. Type a concept like *"religion"* and Oxoria will surface relevant results such as *"shrine"* — powered by natural language understanding applied to your own image memos.
 
 ### 📸 Instant Screenshot Capture
-No need to open the app first. With **Oxoria Screen Capture Util** running in the background, press `Cmd+Shift+O` anytime to capture your screen and import it directly into your reference library.
+No need to open the app first. With **Oxoria Screen Capture Util** running in the background, press `Cmd+Shift+O` (`Win+Shift+O` on Windows) anytime to capture your screen and import it directly into your reference library.
 
 ### 🔁 Duplicate Detection
 Oxoria stores a perceptual hash for every image. Re-importing the same image won't create duplicates — your library stays clean automatically.
@@ -28,7 +31,39 @@ Oxoria stores a perceptual hash for every image. Re-importing the same image won
 Your entire reference library lives in a single central repository folder. Copy it to a new machine and pick up exactly where you left off.
 
 ### 🐍 Python API
-Every UI action and internal operation maps to a Python function. Combine them freely to automate workflows, build custom pipelines, or extend Oxoria however you like.
+Every UI action and internal operation maps to a Python function. Combine them freely to automate workflows, build custom pipelines, or extend Oxoria however you like. See the [API reference](API_reference.md).
+
+---
+
+## 🖱️ Canvas Controls
+
+| Action | Control |
+|---|---|
+| Zoom | Mouse wheel (centered on the cursor), or `Ctrl` + `;` / `:` |
+| Pan | Drag with the middle mouse button |
+| Select several items | Drag a rectangle on the canvas |
+| Group | `Ctrl+G`, or right-click → **Group items** |
+| Ungroup | `Ctrl+Shift+G`, or right-click → **Ungroup items** |
+| Change group frame color | Select a group and press `C` |
+
+On macOS, use `⌘` in place of `Ctrl`.
+
+- To resize an image or edit a memo that belongs to a group, ungroup it first.
+- Grouping several groups together merges them into one group.
+- If you used Oxoria before grouping was added, your `config/editor_config.json` does not have the **Group** / **Ungroup** menu entries or their shortcuts. The right-click menu works either way.
+
+---
+
+## 🏗️ Building the Desktop App
+
+Run this on the OS you want to build for (macOS or Windows). The app is written to `dist/`.
+
+```bash
+python -m pip install . pyinstaller
+python scripts/build.py
+```
+
+GitHub Actions also builds macOS (arm64) and Windows (x64) packages, either on a manual run or when a tag starting with `v` is pushed.
 
 ---
 
@@ -39,8 +74,8 @@ Every UI action and internal operation maps to a Python function. Combine them f
 | Language | Python 3.13 |
 | GUI | PySide6 |
 | ML / Search | `tokenizers`, `faiss-cpu`, `onnxruntime`, `huggingface-hub` |
-| Image Processing | `Pillow`, `ImageHash` |
-| Utilities | `numpy`, `psutil`, `setproctitle` |
+| Image Processing | `Pillow`, `ImageHash`, `opencv-python` |
+| Utilities | `numpy`, `psutil`, `setproctitle`, `pynput`, `python-dotenv` |
 
 ---
 
@@ -55,7 +90,8 @@ Every UI action and internal operation maps to a Python function. Combine them f
 
 ## ⚠️ Known Limitations
 
-- **Startup time** — `transformers` and `torch` currently add ~8 seconds to startup. A planned migration to a Rust-based tokenizer and a lighter ONNX runtime should significantly reduce this.
+- **Image size is not saved** — Resized images return to their initial size when a `.oxoria` file is reopened.
+- **Memos are not saved** — Memos on the canvas are not written to `.oxoria` files.
 - **Duplicate sensitivity** — The current 16-bit dHash may flag near-identical images (e.g. expression variants) as duplicates. Upgrading to 32-bit dHash is planned.
 - **API coherence** — The Python API is functional but spread across modules. A cleaner, more unified interface is in progress.
 - **Test coverage** — Automated unit and regression tests are not yet in place; this is a known priority.
