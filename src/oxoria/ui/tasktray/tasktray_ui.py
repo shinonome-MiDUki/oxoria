@@ -113,7 +113,7 @@ class CaptureImageTaskTray:
         temp_img_path = str(resources_lib / "temp_resource.png")
         if platform.system() == "Darwin":
             subprocess.run(["screencapture", "-i", temp_img_path])
-        elif platform.system() == "win32":
+        elif platform.system() == "Windows":
             subprocess.run(["snippingtool", "/clip", "/snip"])
             time.sleep(0.5)
             im = ImageGrab.grabclipboard()

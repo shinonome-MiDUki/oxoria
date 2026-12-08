@@ -1,0 +1,36 @@
+name: Build desktop app
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: Oxoria-macos-arm64
+          - os: windows-latest
+            name: Oxoria-windows-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install . pyinstaller
+      - run: python scripts/build.py
+      - if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent dist/Oxoria.app ${{ matrix.name }}.zip
+      - if: runner.os == 'Windows'
+        run: Compress-Archive -Path dist/Oxoria -DestinationPath ${{ matrix.name }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}.zip
