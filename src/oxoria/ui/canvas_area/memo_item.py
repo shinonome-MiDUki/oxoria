@@ -1,7 +1,8 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import sys
 from PySide6.QtWidgets import QGraphicsTextItem, QGraphicsScene, QGraphicsView, QApplication
 from PySide6.QtCore import Qt, QPointF, QRectF
-from PySide6.QtGui import QColor, QFont, QPen
+from PySide6.QtGui import QColor, QFont, QPainterPath, QPen
 from oxoria.cmd.config_api import UseConfigData as Cfg
 
 class MemoItem(QGraphicsTextItem):
@@ -30,6 +31,15 @@ class MemoItem(QGraphicsTextItem):
 
     def boundingRect(self):
         return QRectF(0, 0, self.size, self.size)
+
+    # Without these, only the lines of text react to the mouse
+    def shape(self):
+        path = QPainterPath()
+        path.addRect(self.boundingRect())
+        return path
+
+    def contains(self, point):
+        return self.boundingRect().contains(point)
 
     def paint(self, painter, option, widget):
         painter.setBrush(QColor(Cfg.editor_config().memo_paper_color))

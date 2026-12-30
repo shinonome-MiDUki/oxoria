@@ -1,0 +1,38 @@
+OXORIA-NUBIUM
+
+An unofficial modified version of OXORIA.
+It is not made, endorsed or supported by the author of OXORIA.
+
+Original work: OXORIA by shinonome-MiDUki
+  https://github.com/shinonome-MiDUki/oxoria
+  Licensed under the Apache License, Version 2.0
+
+Modified version: OXORIA-NUBIUM by yuuuyuuuyuuun
+  https://github.com/yuuuyuuuyuuun/oxoria
+  Licensed under the Apache License, Version 2.0
+
+Files that were changed say so at the top. Files that cannot hold comments
+(images and JSON files) are listed in CHANGES.md.
+
+
+Third-party software in the desktop app
+---------------------------------------
+The license texts are in the "licenses" folder of the app.
+
+Qt and PySide6 are used under the GNU Lesser General Public License, version 3
+(LGPL-3.0.txt, which builds on GPL-3.0.txt). They are separate library files in
+the app folder and may be replaced with modified versions. Changing them for
+your own use, and reverse engineering to debug such changes, is allowed.
+  Source code: https://download.qt.io/official_releases/QtForPython/
+               https://download.qt.io/official_releases/qt/
+  Third-party code in Qt: https://doc.qt.io/qt-6/licenses-used-in-qt.html
+
+pynput is used under the same license.
+  Source code: https://github.com/moses-palmer/pynput
+
+The app can be rebuilt with other versions of these libraries by following
+"Building the Desktop App" in README.md.
+
+The language model for semantic search is not part of the app. It is downloaded
+during the first setup from the page of the author of OXORIA (Apache License 2.0):
+  https://huggingface.co/shinonome-MiDUki/paraphrase-multilingual-MiniLM-based-quantumized-model-forOXORIA

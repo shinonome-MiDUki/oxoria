@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 class UI_Var:
     HANDLE_SIZE     = 40      # リサイズハンドルの一辺 (px)
     MIN_ITEM_SIZE   = 40      # 画像アイテムの最小サイズ (px)
@@ -9,6 +10,7 @@ class UI_Var:
     SIDEBAR_MAX     = 700     # サイドパネルの最大幅 (px)s
     MAIN_CANVAS = None
     MAIN_WINDOW = None
+    SIDE_PANEL = None
 
 class Config_Var:
     DATA_DIR = None

@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import difflib
 
 from oxoria.search.use_vector import UseVector
@@ -20,6 +21,24 @@ class SearchAPI:
         search_base.append(kw)
         self.search_base.set_base(search_base)
         
+    def remove_search_base(self,
+                           kw: str
+                           ) -> None:
+        search_base = self.search_base.get_base()
+        if kw not in search_base:
+            return
+        location = search_base.index(kw)
+        self.faiss_index_base.remove_index(self.faiss_index_base.read_index(), location)
+        search_base.pop(location)
+        self.search_base.set_base(search_base)
+
+    def replace_search_base(self,
+                            old_kw: str,
+                            new_kw: str
+                            ) -> None:
+        self.append_search_base(new_kw)
+        self.remove_search_base(old_kw)
+
     def semantic_search_kw(self,
                   kw: str,
                   return_num: int = 3,

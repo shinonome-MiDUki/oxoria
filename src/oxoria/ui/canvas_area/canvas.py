@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import sys
 import math
 from pathlib import Path
@@ -15,14 +16,13 @@ from PySide6.QtGui import (
 )
 
 from oxoria.ui.canvas_area.graphics_item import ImageItem
+from oxoria.ui.canvas_area.history import CanvasHistory
 from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.cmd.canvas_api import CanvasAPI
-from oxoria.cmd.io_api import IoAPI
 from oxoria.cmd.std_menu_cmd import StdMenuCmd
 from oxoria.ui.resources_lib.registering_dialog import RegisterResourcesDialog
 from oxoria.cmd.config_api import UseConfigData as Cfg
 from oxoria.ui.ui_var import UI_Var
-from oxoria.global_var import GBVar
 
 class MainCanvas(QGraphicsView):
 
@@ -50,6 +50,7 @@ class MainCanvas(QGraphicsView):
         self.panning     = False
         self.pan_start   = QPoint()
         UI_Var.MAIN_CANVAS = self
+        self.history = CanvasHistory(self)
 
     def drawBackground(self, painter, rect):
         super().drawBackground(painter, rect)
@@ -97,8 +98,23 @@ class MainCanvas(QGraphicsView):
             self.pan_start = event.position().toPoint()
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
             event.accept()
+        elif (event.button() == Qt.MouseButton.RightButton
+              and self.select_for_menu(event.position().toPoint())):
+            event.accept()
         else:
             super().mousePressEvent(event)
+
+    def select_for_menu(self, pos: QPoint) -> bool:
+        """Select what is under the mouse, unless it is already part of the selection"""
+        item = self.itemAt(pos)
+        while item is not None and item.parentItem() is not None:
+            item = item.parentItem()
+        if item is None:
+            return False
+        if not item.isSelected():
+            self.scene().clearSelection()
+            item.setSelected(True)
+        return True
 
     def mouseMoveEvent(self, event):
         if self.panning:
@@ -146,15 +162,14 @@ class MainCanvas(QGraphicsView):
                          ) -> None:
         extension = Path(path).suffix.lstrip(".").lower()
         if extension == "oxoria":
-            canvas_api = CanvasAPI()
-            if GBVar.OPENED_FILE is not None:
-                std_menu_cmd = StdMenuCmd()
-                std_menu_cmd.new_canvas()
-            IoAPI.open_oxoria_file(opening_path=path)
+            StdMenuCmd().load_canvas(path)
+            return
+        if extension == "oxoarchive":
+            StdMenuCmd().import_archive(archive_path=path)
             return
         if extension not in ["bmp", "cur", "gif", "ico", "jfif", "jpeg",
                              "jpg", "pbm", "pgm", "png", "ppm", "svg", 
-                             "svgz", "xbm", "xpm"]:
+                             "svgz", "webp", "xbm", "xpm"]:
             return
         resources_api = ResourcesAPI()
         existance_status = resources_api.check_exists(img_hash=None,
@@ -185,6 +200,7 @@ class MainCanvas(QGraphicsView):
             item = ImageItem(pm, scene_pos)
             item.original_path = path
             item.pointer = img_hash
+            item.library_key = pm.cacheKey()
             self.scene().addItem(item)
 
     def dropEvent(self, event):
@@ -222,6 +238,10 @@ class MainCanvas(QGraphicsView):
             and modifiers == Qt.KeyboardModifier.NoModifier
             and not self.is_editing_text()
             and self.choose_group_color()):
+            event.accept()
+            return
+        if event.key() == Qt.Key.Key_Delete and not self.is_editing_text():
+            CanvasAPI().delete_selected()
             event.accept()
             return
         if modifiers & Qt.KeyboardModifier.ControlModifier:

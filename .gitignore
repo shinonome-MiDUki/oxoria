@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 # Byte-compiled / optimized / DLL files
 __pycache__/
 **/.DS_Store
@@ -32,6 +33,7 @@ MANIFEST
 #  before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
+!scripts/app.spec
 
 # Installer logs
 pip-log.txt

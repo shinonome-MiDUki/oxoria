@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -6,12 +7,12 @@ build-backend = "hatchling.build"
 packages = ["src/oxoria"]
 
 [project]
-name = "oxoria"
-version = "2026.1.9"
+name = "oxoria-nubium"
+version = "0.1.0"
 dependencies = [
     "PySide6",
     "faiss-cpu",
-    "tokenizers",
+    "tokenizers<1",
     "huggingface-hub",
     "numpy",
     "onnxruntime", 
@@ -25,24 +26,24 @@ dependencies = [
 ]
 requires-python = ">=3.10"
 authors = [
-  {name = "shinonome-MiDUki", email = "shiinaayame3@gmail.com"}
+  {name = "shinonome-MiDUki"}
 ]
 maintainers = [
-  {name = "shinonome-MiDUki", email = "shiinaayame3@gmail.com"}
+  {name = "yuuuyuuuyuuun"}
 ]
-description = "Stand on the shoulders of giants"
+description = "A reference board for artists. Unofficial modified version of OXORIA."
 readme = "README.md"
 license = "Apache-2.0"
-keywords = ["oxoria", "reference", "python"]
+license-files = ["LICENSE", "NOTICE"]
+keywords = ["oxoria-nubium", "reference", "python"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Programming Language :: Python"
 ]
 
 [project.urls]
-Documentation = "https://github.com/shinonome-MiDUki/oxoria"
-Repository = "https://github.com/shinonome-MiDUki/oxoria.git"
-Changelog = "https://github.com/shinonome-MiDUki/oxoria/changelog.txt"
+Repository = "https://github.com/yuuuyuuuyuuun/oxoria"
+Original = "https://github.com/shinonome-MiDUki/oxoria"
 
 [project.scripts]
-oxoria = "oxoria.__main__:main"
+oxoria-nubium = "oxoria.__main__:main"

@@ -1,3 +1,4 @@
+<!-- Modified for OXORIA-NUBIUM, 2026. See CHANGES.md. -->
 # Oxoria API Documentation
 
 ---
@@ -65,20 +66,19 @@ Converts the selected image(s) to grayscale (black & white).
 | **Signature** | `cls.to_blackwhite(cv_img: np.ndarray = None) -> np.ndarray` |
 | **Arguments** | `cv_img` — injected automatically by `@opencv_convert`; do not pass manually |
 | **Returns** | `np.ndarray` — RGBA image converted from grayscale |
-| **Notes** | Uses `cv2.COLOR_BGRA2GRAY` then `cv2.COLOR_GRAY2RGBA` for round-trip conversion |
+| **Notes** | Uses `cv2.COLOR_RGBA2GRAY` then `cv2.COLOR_GRAY2RGBA`. Transparency is kept |
 
 ---
 
 ### `recover_color`
 
-Returns the image unchanged. Intended to restore a previously processed image to its original state.
+Brings the selected image(s) back to what they were before processing. Size, rotation and flips are kept.
 
 | | |
 |---|---|
-| **Signature** | `cls.recover_color(cv_img: np.ndarray = None) -> np.ndarray` |
-| **Arguments** | `cv_img` — injected automatically by `@opencv_convert` |
-| **Returns** | `np.ndarray` — original RGBA image as-is |
-| **Notes** | This method is a pass-through; actual restoration depends on `base_pixmap` holding the original data |
+| **Signature** | `cls.recover_color() -> None` |
+| **Returns** | `None` |
+| **Notes** | Calls `CanvasAPI().restore_unprocessed()` |
 
 ---
 
@@ -417,6 +417,32 @@ Returns whether any item is currently selected on the canvas.
 
 ---
 
+### `undo` / `redo`
+
+Steps back and forward through changes to the canvas. The history is cleared when a file is opened or the canvas is cleared.
+
+### `delete_selected`
+
+Deletes the selected items. A selected group is deleted with its members.
+
+### `rotate_selected(angle: float)`
+
+Rotates the selection clockwise by `angle` degrees. A group turns as one.
+
+### `flip_selected(direction: str = "horizontal")`
+
+Mirrors the selection. `direction` is `"horizontal"` or `"vertical"`. Memos are moved but not mirrored.
+
+### `align_selected(edge: str)`
+
+Aligns at least two items. `edge` is `"left"`, `"center"`, `"right"`, `"top"`, `"middle"` or `"bottom"`.
+
+### `distribute_selected(direction: str = "horizontal")`
+
+Makes the gaps between at least three items equal.
+
+---
+
 ### `set_to_origin`
 
 Resets the canvas view transform, centers on the origin, and applies a default zoom scale of `0.15`.
@@ -430,7 +456,7 @@ Resets the canvas view transform, centers on the origin, and applies a default z
 
 ### `set_pixmap`
 
-Replaces the pixmap of an `ImageItem` on the canvas, updating both `base_pixmap` and the displayed scaled version.
+Replaces the pixmap of an `ImageItem` on the canvas, updating both `base_pixmap` and the displayed scaled version. It is shown at the same scale as before, and `recover_color` can undo the replacement.
 
 | | |
 |---|---|
@@ -666,6 +692,12 @@ Returns all resource pointers matching the specified category.
 |---|---|
 | **Signature** | `filter_pointer_with_memo(self, kw: str)` |
 | **Notes** | ⚠️ Method body is `pass`; not yet implemented. |
+
+---
+
+### `delete_resource(pointer: str) -> bool`
+
+Removes a resource and moves its file to the recycle bin. Returns `False` and changes nothing if the file cannot be moved.
 
 ---
 

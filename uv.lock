@@ -647,8 +647,8 @@ wheels = [
 ]
 
 [[package]]
-name = "oxoria"
-version = "2026.1.9"
+name = "oxoria-nubium"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "faiss-cpu" },
@@ -684,7 +684,7 @@ requires-dist = [
     { name = "pyside6" },
     { name = "python-dotenv" },
     { name = "setproctitle" },
-    { name = "tokenizers" },
+    { name = "tokenizers", specifier = "<1" },
 ]
 
 [[package]]

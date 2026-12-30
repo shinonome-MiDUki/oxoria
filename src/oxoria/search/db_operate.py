@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import os
 import pickle
 from pathlib import Path
@@ -52,6 +53,13 @@ class FaissIndexBase:
                   new_data: np.ndarray
                   ) -> None:
         index.add(new_data)
+        self.write_index(index)
+
+    def remove_index(self,
+                     index: faiss.Index,
+                     location: int
+                     ) -> None:
+        index.remove_ids(np.array([location], dtype=np.int64))
         self.write_index(index)
 
     def read_index(self) -> faiss.Index:
