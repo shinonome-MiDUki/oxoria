@@ -19,12 +19,10 @@ from oxoria.ui.canvas_area.graphics_item import ImageItem
 from oxoria.ui.canvas_area.history import CanvasHistory
 from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.cmd.canvas_api import CanvasAPI
-from oxoria.cmd.io_api import IoAPI
 from oxoria.cmd.std_menu_cmd import StdMenuCmd
 from oxoria.ui.resources_lib.registering_dialog import RegisterResourcesDialog
 from oxoria.cmd.config_api import UseConfigData as Cfg
 from oxoria.ui.ui_var import UI_Var
-from oxoria.global_var import GBVar
 
 class MainCanvas(QGraphicsView):
 
@@ -149,11 +147,7 @@ class MainCanvas(QGraphicsView):
                          ) -> None:
         extension = Path(path).suffix.lstrip(".").lower()
         if extension == "oxoria":
-            canvas_api = CanvasAPI()
-            if GBVar.OPENED_FILE is not None:
-                std_menu_cmd = StdMenuCmd()
-                std_menu_cmd.new_canvas()
-            IoAPI.open_oxoria_file(opening_path=path)
+            StdMenuCmd().load_canvas(path)
             return
         if extension == "oxoarchive":
             StdMenuCmd().import_archive(archive_path=path)

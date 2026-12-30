@@ -23,6 +23,7 @@ from oxoria.global_var import GBVar
 from oxoria.branding import APP_NAME, app_settings
 from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.cmd.search_api import SearchAPI
+from oxoria.cmd.std_menu_cmd import StdMenuCmd
 from oxoria.cmd.config_api import UseConfigData as Cfg
 
 class MainWindow(QMainWindow):
@@ -63,6 +64,12 @@ class MainWindow(QMainWindow):
             console_text=f"-----{datetime.datetime.now().strftime('%Y/%m/%d %H:%M:%S.%f')}----- \n" \
                 f"{APP_NAME} launched"
             )
+
+    def closeEvent(self, event):
+        if StdMenuCmd().confirm_discard():
+            event.accept()
+        else:
+            event.ignore()
 
     def check_temp_registered_resource(self):
         temp_resources_path = Path(app_settings().value("central_repo_dir")) / "resources_lib/temp_resources.json"

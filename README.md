@@ -15,6 +15,7 @@
 - Edit, delete, tag and categorize the images in your library
 - Export a canvas with its images to one file, and import it again
 - WebP images
+- Image sizes and memos are saved, and the app asks before unsaved changes are lost
 
 See [CHANGES.md](CHANGES.md) for the full list.
 
@@ -22,7 +23,7 @@ A manual in Japanese is included with the app: [docs](docs).
 
 ### Using it together with OXORIA
 
-Both apps can be installed side by side. OXORIA-NUBIUM keeps its library and settings in its own folder. If OXORIA is already set up on your computer, the first setup offers to **copy** its images and settings. The originals are not changed. `.oxoria` canvas files can be opened in both apps.
+Both apps can be installed side by side. OXORIA-NUBIUM keeps its library and settings in its own folder. If OXORIA is already set up on your computer, the first setup offers to **copy** its images and settings. The originals are not changed. `.oxoria` canvas files can be opened in both apps, but OXORIA shows images at their initial size, leaves out memos, and drops both when it saves the file.
 
 ---
 
@@ -103,8 +104,6 @@ GitHub Actions also builds macOS (arm64) and Windows (x64) packages, either on a
 
 ## ⚠️ Known Limitations
 
-- **Image size is not saved** — Resized images return to their initial size when a `.oxoria` file is reopened. Archives (`.oxoarchive`) keep it.
-- **Memos are not saved** — Memos on the canvas are not written to `.oxoria` files. Archives (`.oxoarchive`) keep them.
 - **Duplicate sensitivity** — The current 16-bit dHash may flag near-identical images (e.g. expression variants) as duplicates. Upgrading to 32-bit dHash is planned.
 - **API coherence** — The Python API is functional but spread across modules. A cleaner, more unified interface is in progress.
 - **Test coverage** — Automated unit and regression tests are not yet in place; this is a known priority.

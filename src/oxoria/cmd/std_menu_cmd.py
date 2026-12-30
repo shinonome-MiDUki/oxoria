@@ -22,25 +22,56 @@ class StdMenuCmd:
         self.resource_api = ResourcesAPI()
         self.app_api = AppAPI()
 
-    def save_as(self) -> None:
+    def confirm_discard(self) -> bool:
+        """Ask about unsaved changes. False means that the canvas has to stay as it is"""
+        main_canvas = UI_Var.MAIN_CANVAS
+        if main_canvas is None or not main_canvas.history.is_modified():
+            return True
+        opened_file = GBVar.OPENED_FILE or GBVar.LOADED_FILE
+        dialog = QMessageBox(UI_Var.MAIN_WINDOW)
+        dialog.setIcon(QMessageBox.Icon.Warning)
+        dialog.setWindowTitle("Unsaved changes")
+        dialog.setText(f"Save the changes to {Path(opened_file).name if opened_file else 'this canvas'}?")
+        dialog.setInformativeText("Changes that are not saved will be lost.")
+        save_btn = dialog.addButton("Save", QMessageBox.ButtonRole.AcceptRole)
+        discard_btn = dialog.addButton("Don't save", QMessageBox.ButtonRole.DestructiveRole)
+        cancel_btn = dialog.addButton("Cancel", QMessageBox.ButtonRole.RejectRole)
+        dialog.setDefaultButton(save_btn)
+        dialog.setEscapeButton(cancel_btn)
+        dialog.exec()
+        if dialog.clickedButton() is save_btn:
+            return self.save_file()
+        return dialog.clickedButton() is discard_btn
+
+    def _save_to(self, path: str) -> bool:
+        try:
+            IoAPI.save_oxoria_file(saving_path=path)
+        except OSError:
+            QMessageBox.warning(UI_Var.MAIN_WINDOW, "Save",
+                                f"The canvas could not be saved to:\n{path}")
+            return False
+        GBVar.OPENED_FILE = path
+        return True
+
+    def save_as(self) -> bool:
+        """False if nothing was saved"""
         main_window = UI_Var.MAIN_WINDOW
         if main_window is None:
-            return
+            return False
         saving_file, _ = QFileDialog.getSaveFileName(
             main_window,
             caption="Save file as ...",
             filter="Canvas (*.oxoria)")
-        if saving_file:
-            saving_file = str(Path(saving_file).with_suffix(".oxoria"))
-            IoAPI.save_oxoria_file(saving_path=saving_file)
-            GBVar.OPENED_FILE = saving_file
+        if not saving_file:
+            return False
+        return self._save_to(str(Path(saving_file).with_suffix(".oxoria")))
 
-    def save_file(self) -> None:
+    def save_file(self) -> bool:
+        """False if nothing was saved"""
         opened_file = GBVar.OPENED_FILE or GBVar.LOADED_FILE
         if opened_file is None:
-            self.save_as()
-        else:
-            IoAPI.save_oxoria_file(saving_path=opened_file)
+            return self.save_as()
+        return self._save_to(opened_file)
 
     def open_resource(self) -> None:
         main_window = UI_Var.MAIN_WINDOW
@@ -53,12 +84,10 @@ class StdMenuCmd:
         self.canvas_api.open_resource_on_canvas(img_path=img_path)
 
     def new_canvas(self) -> None:
-        self.save_file()
-        self.canvas_api.clear_canvas()
+        if self.confirm_discard():
+            self.canvas_api.clear_canvas()
 
     def open_oxoria_file(self) -> None:
-        if GBVar.OPENED_FILE is not None:
-            self.new_canvas()
         main_window = UI_Var.MAIN_WINDOW
         if main_window is None:
             return
@@ -66,9 +95,18 @@ class StdMenuCmd:
             main_window,
             caption="Open file",
             filter="Canvas (*.oxoria)")
-        if oxoria_file_path is None:
+        if oxoria_file_path:
+            self.load_canvas(oxoria_file_path)
+
+    def load_canvas(self, path: str) -> None:
+        """Replace the canvas with a saved one"""
+        if not self.confirm_discard():
             return
-        IoAPI.open_oxoria_file(opening_path=oxoria_file_path)
+        try:
+            IoAPI.open_oxoria_file(opening_path=path)
+        except (OSError, ValueError):
+            QMessageBox.warning(UI_Var.MAIN_WINDOW, "Open file",
+                                f"This file could not be opened. It may be damaged:\n{path}")
 
     def export_canvas(self) -> None:
         main_window = UI_Var.MAIN_WINDOW
@@ -102,10 +140,12 @@ class StdMenuCmd:
         self.app_api.open_new_window()
 
     def quit_app(self) -> None:
-        self.save_file()
+        # Closing the main window asks about unsaved changes
         self.app_api.quit_app()
 
     def force_quit_app(self) -> None:
+        if UI_Var.MAIN_CANVAS is not None:
+            UI_Var.MAIN_CANVAS.history.mark_saved()
         self.app_api.quit_app()
 
     def open_api_ref(self) -> None:

@@ -63,6 +63,7 @@ class CanvasHistory(QObject):
         self.undo_stack = []
         self.redo_stack = []
         self.current = self._capture()
+        self.saved = self.current
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)
         self.timer.setInterval(150)
@@ -101,6 +102,14 @@ class CanvasHistory(QObject):
         self.undo_stack.clear()
         self.redo_stack.clear()
         self.current = self._capture()
+        self.saved = self.current
+
+    def mark_saved(self) -> None:
+        self.saved = self._capture()
+
+    def is_modified(self) -> bool:
+        """Whether the canvas differs from the file it was last saved to or opened from"""
+        return self._keys(self._capture()) != self._keys(self.saved)
 
     def undo(self) -> None:
         self._step(self.undo_stack, self.redo_stack)
