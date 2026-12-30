@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 class UI_Var:
     HANDLE_SIZE     = 40      # リサイズハンドルの一辺 (px)
     MIN_ITEM_SIZE   = 40      # 画像アイテムの最小サイズ (px)

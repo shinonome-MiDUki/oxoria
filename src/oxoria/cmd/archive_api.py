@@ -99,7 +99,7 @@ class ArchiveAPI:
                     layout = self._convert_old_layout(json.loads(archive.read(OLD_LAYOUT_FILE)),
                                                       profiles)
                 else:
-                    raise ArchiveError("This file is not an Oxoria canvas archive.")
+                    raise ArchiveError("This file is not a canvas archive.")
                 # Build everything first, so a damaged file changes nothing
                 items = [self._make_item(entry, archive) for entry in layout["items"]]
                 groups = [self._make_group(entry) for entry in layout["groups"]]

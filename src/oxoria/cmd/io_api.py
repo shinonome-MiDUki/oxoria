@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 from pathlib import Path
 
 from PySide6.QtCore import (

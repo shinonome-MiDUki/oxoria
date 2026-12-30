@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog, QMessageBox
@@ -28,7 +29,7 @@ class StdMenuCmd:
         saving_file, _ = QFileDialog.getSaveFileName(
             main_window,
             caption="Save file as ...",
-            filter="Oxoria Canvas (*.oxoria)")
+            filter="Canvas (*.oxoria)")
         if saving_file:
             saving_file = str(Path(saving_file).with_suffix(".oxoria"))
             IoAPI.save_oxoria_file(saving_path=saving_file)
@@ -64,7 +65,7 @@ class StdMenuCmd:
         oxoria_file_path, _ = QFileDialog.getOpenFileName(
             main_window,
             caption="Open file",
-            filter="Oxoria Canvas (*.oxoria)")
+            filter="Canvas (*.oxoria)")
         if oxoria_file_path is None:
             return
         IoAPI.open_oxoria_file(opening_path=oxoria_file_path)
@@ -76,7 +77,7 @@ class StdMenuCmd:
         archive_file_path, _ = QFileDialog.getSaveFileName(
             main_window,
             caption="Save canvas archive as ...",
-            filter="Oxoria Canvas Archive (*.oxoarchive)")
+            filter="Canvas archive (*.oxoarchive)")
         if archive_file_path:
             archive_file_path = Path(archive_file_path).with_suffix(".oxoarchive")
             self.canvas_api.wrap_canvas(archive_file_path)
@@ -89,7 +90,7 @@ class StdMenuCmd:
             archive_path, _ = QFileDialog.getOpenFileName(
                 main_window,
                 caption="Import canvas archive",
-                filter="Oxoria Canvas Archive (*.oxoarchive)")
+                filter="Canvas archive (*.oxoarchive)")
         if not archive_path:
             return
         try:
@@ -114,6 +115,9 @@ class StdMenuCmd:
 
     def open_settings(self) -> None:
         self.app_api.open_settings()
+
+    def open_about(self) -> None:
+        self.app_api.open_about()
 
     def install_plugin(self) -> None:
         PackageAPI().install_from_browser()

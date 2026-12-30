@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import sys
 import os
 import json
@@ -8,7 +9,7 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, 
     QMenu, QToolBar
 )
-from PySide6.QtCore import Qt, QSettings
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
 
 from oxoria.ui.canvas_area.ctx_menu import CanvasCtxMenu
@@ -19,6 +20,7 @@ from oxoria.ui.ux_widgets.console_output import OxoriaConsole
 from oxoria.ui.outline.menu_bar import MenuBar
 from oxoria.ui.ui_var import UI_Var
 from oxoria.global_var import GBVar
+from oxoria.branding import APP_NAME, app_settings
 from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.cmd.search_api import SearchAPI
 from oxoria.cmd.config_api import UseConfigData as Cfg
@@ -26,9 +28,9 @@ from oxoria.cmd.config_api import UseConfigData as Cfg
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        GBVar.DATA_DIR = str(QSettings("App", "oxoria").value("central_repo_dir"))
+        GBVar.DATA_DIR = str(app_settings().value("central_repo_dir"))
         self.check_temp_registered_resource()
-        self.setWindowTitle("Oxoria 1.0")
+        self.setWindowTitle(APP_NAME)
         self.resize(1280, 800)
         self.setStyleSheet("background: #1E1E1E;")
 
@@ -59,11 +61,11 @@ class MainWindow(QMainWindow):
         UI_Var.MAIN_WINDOW = self
         OxoriaConsole.write_console(
             console_text=f"-----{datetime.datetime.now().strftime('%Y/%m/%d %H:%M:%S.%f')}----- \n" \
-                "Oxoria launched"
+                f"{APP_NAME} launched"
             )
 
     def check_temp_registered_resource(self):
-        temp_resources_path = Path(QSettings("App", "oxoria").value("central_repo_dir")) / "resources_lib/temp_resources.json"
+        temp_resources_path = Path(app_settings().value("central_repo_dir")) / "resources_lib/temp_resources.json"
         if temp_resources_path.exists():
             resource_api = ResourcesAPI()
             with open(temp_resources_path, "r", encoding="utf-8") as f:

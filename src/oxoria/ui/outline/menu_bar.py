@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import sys
 import json
 from pathlib import Path
@@ -31,7 +32,7 @@ class MenuBar():
 
     @staticmethod
     def add_missing_entries(user_menu: dict) -> dict:
-        """Show entries added to Oxoria after the user's config file was created.
+        """Show entries added after the user's config file was created.
         The config file itself is left as it is."""
         default_path = Path(__file__).resolve().parents[2] / "_resources/init_config/editor_config.json"
         with open(default_path, "r", encoding="utf-8") as f:

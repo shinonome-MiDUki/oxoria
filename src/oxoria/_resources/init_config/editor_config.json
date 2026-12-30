@@ -121,7 +121,10 @@
             "Python API": {
                 "action": "std.open_api_ref()"
             },
-            "Contact us": {}
+            "Contact us": {},
+            "About OXORIA-NUBIUM": {
+                "action": "std.open_about()"
+            }
         }
     },
     "editor": {

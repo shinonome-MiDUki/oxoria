@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 class GBVar:
     DATA_DIR = None
     OPENED_FILE = None

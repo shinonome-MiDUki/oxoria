@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import json
 from pathlib import Path
 
@@ -6,12 +7,13 @@ from PySide6.QtWidgets import (
     QLabel, QFileDialog, QWidget, QLineEdit, QHBoxLayout
 )
 from PySide6.QtGui import QPixmap
-from PySide6.QtCore import Qt, QSettings
+from PySide6.QtCore import Qt
 
 from oxoria.ui.resources_lib.tag_category_input import TagCategoryInput
 from oxoria.ui.ui_var import UI_Var
 from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.cmd.search_api import SearchAPI
+from oxoria.branding import app_settings
 
 class RegisterResourcesDialog(QDialog):
     PREVIEW_MAX_W = 600
@@ -88,7 +90,7 @@ class RegisterResourcesDialog(QDialog):
             available = screen.availableGeometry()
             self.setMaximumSize(available.width() - 40, available.height() - 40)
 
-        resources_dir = Path(QSettings("App", "oxoria").value("central_repo_dir", "")) / "resources_lib"
+        resources_dir = Path(app_settings().value("central_repo_dir", "")) / "resources_lib"
         with open(resources_dir / "resources_profile.json", mode="r", encoding="utf-8") as f:
             resources_dict = json.load(f)
         self.resources_dict = resources_dict

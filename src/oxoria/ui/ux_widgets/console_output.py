@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import sys
 import os
 from pathlib import Path
@@ -14,7 +15,7 @@ class OxoriaConsole(QDialog):
     def __init__(self):
         super().__init__()
         console_layout = QVBoxLayout()
-        self.setWindowTitle("Oxoria Console Output")
+        self.setWindowTitle("Console output")
         self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
         self.setFixedSize(600,450)
         self.console_display = QLabel()

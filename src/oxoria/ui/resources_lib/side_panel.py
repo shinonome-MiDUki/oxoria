@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import sys
 import json
 from enum import StrEnum
@@ -12,13 +13,14 @@ from PySide6.QtGui import (
     QColor, QPixmap, QDrag
 )
 from PySide6.QtCore import (
-    Qt, QMimeData, QSettings, Signal
+    Qt, QMimeData, Signal
 )
 
 from oxoria.cmd.search_api import SearchAPI
 from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.cmd.config_api import UseConfigData as Cfg
 from oxoria.global_var import GBVar
+from oxoria.branding import app_settings
 from oxoria.ui.resources_lib.edit_dialog import EditResourceDialog
 
 
@@ -103,7 +105,7 @@ class SidePanel(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.resource_lib_dir = Path(QSettings("App", "oxoria").value("central_repo_dir")) / "resources_lib"
+        self.resource_lib_dir = Path(app_settings().value("central_repo_dir")) / "resources_lib"
         self.resources_index_path = self.resource_lib_dir / "resources_profile.json"
         self.setMinimumWidth(Cfg.editor_config().sidebar_min)
         self.setMaximumWidth(Cfg.editor_config().sidebar_max)

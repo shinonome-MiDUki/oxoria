@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import sys
 import json
 import psutil
@@ -5,6 +6,9 @@ import subprocess
 from pathlib import Path
 
 from oxoria.global_var import GBVar
+from oxoria.branding import CAPTURE_MONITOR_TITLE
+from oxoria.ui.ui_var import UI_Var
+from oxoria.ui.ux_widgets.about_dialog import AboutDialog
 from oxoria.ui.ux_widgets.settings_dialog import SettingsDialog
 from oxoria.ui.ux_widgets.console_output import OxoriaConsole
 
@@ -13,11 +17,12 @@ class AppAPI:
         pass
 
     def run_capture_monitor(self) -> None:
+        tasktray_script = Path(__file__).resolve().parents[1] / "ui/tasktray/tasktray_ui.py"
         for proc in psutil.process_iter(["cmdline"]):
             cmdl = proc.info["cmdline"]
-            if cmdl and cmdl[0] == "Oxoria Screen Capture Monitor":
+            # The process title replaces the command line on macOS and Linux, but not on Windows
+            if cmdl and (cmdl[0] == CAPTURE_MONITOR_TITLE or str(tasktray_script) in cmdl[1:]):
                 return None
-        tasktray_script = Path(__file__).resolve().parents[1] / "ui/tasktray/tasktray_ui.py"
         subprocess.Popen([sys.executable, str(tasktray_script)], start_new_session=True)
 
     def open_new_window(self) -> None:
@@ -32,6 +37,9 @@ class AppAPI:
         settings_dialog = SettingsDialog()
         settings_dialog.draw_dialog()
         settings_dialog.exec()
+
+    def open_about(self) -> None:
+        AboutDialog(UI_Var.MAIN_WINDOW).exec()
 
     def quit_app(self) -> None:
         main_app = GBVar.MAIN_APP

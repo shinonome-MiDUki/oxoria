@@ -1,6 +1,6 @@
-import sys
-import os
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import json
+import shutil
 import platform
 from dotenv import set_key, find_dotenv
 from pathlib import Path
@@ -9,20 +9,22 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, 
     QVBoxLayout, QHBoxLayout, QLabel, 
     QLineEdit, QPushButton, QStackedWidget, 
-    QFileDialog, QStyle, QCheckBox
+    QFileDialog, QStyle, QCheckBox, QMessageBox
     )
-from PySide6.QtCore import Qt, QSettings, QUrl
+from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QPixmap, QDesktopServices
 
 from oxoria.cmd.app_api import AppAPI
 from oxoria.search.use_vector import UseVector
 from oxoria.global_var import GBVar
+from oxoria.branding import APP_NAME, DATA_DIR_ENV, app_settings, default_data_dir
+from oxoria.cmd.library_import import copy_library, find_original_library, has_library, is_same_or_nested
 
 class InitUI(QMainWindow):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("Oxoria 1.0 - Initialization")
+        self.setWindowTitle("Setup")
         self.setFixedSize(600, 640)
 
         central_widget = QWidget()
@@ -53,14 +55,7 @@ class InitUI(QMainWindow):
         self.setup_page_3()
 
     def app_data_dir(self) -> str:
-        home = Path.home()
-        if sys.platform == "win32":
-            app_data = home / "AppData/Local" / "oxoria"
-        elif sys.platform == "darwin":
-            app_data = home / "Library/Application Support"/ "oxoria"
-        else:
-            app_data = home / ".local/share" / "oxoria"
-        return str(app_data)
+        return str(default_data_dir())
 
     def setup_page_1(self):
         page = QWidget()
@@ -80,9 +75,15 @@ class InitUI(QMainWindow):
         self.browse_btn.setFixedWidth(40)
         self.browse_btn.clicked.connect(self.open_file_dialog)
         
+        self.original_library = find_original_library()
+        self.import_checkbox = QCheckBox("Copy images and settings from OXORIA (the originals stay as they are)")
+        self.import_checkbox.setChecked(self.original_library is not None)
+        self.import_checkbox.setVisible(self.original_library is not None)
+        layout.addWidget(self.import_checkbox)
+
         next_btn = QPushButton("Next →")
         next_btn.setFixedHeight(30)
-        next_btn.clicked.connect(lambda: self.stack.setCurrentIndex(1))
+        next_btn.clicked.connect(self.confirm_directory)
         layout.addWidget(next_btn)
         layout.addStretch()
         
@@ -93,7 +94,7 @@ class InitUI(QMainWindow):
         layout = QVBoxLayout(page)
 
         layout.addStretch()
-        self.use_capture_checkbox = QCheckBox("Use Oxoria Screen Capture Monitor")
+        self.use_capture_checkbox = QCheckBox(f"Use {APP_NAME} Screen Capture Monitor")
         layout.addWidget(self.use_capture_checkbox)
         layout.addStretch()
 
@@ -123,6 +124,19 @@ class InitUI(QMainWindow):
             self.central_repo_dir = dir_path
             self.central_repo.setText(dir_path)
 
+    def confirm_directory(self):
+        folder = self.central_repo.text().strip()
+        problem = ""
+        if not folder or not Path(folder).is_absolute():
+            problem = "Please choose a folder."
+        elif self.original_library is not None and is_same_or_nested(folder, self.original_library):
+            problem = f"This folder is used by OXORIA. Please choose another folder for {APP_NAME}."
+        if problem:
+            QMessageBox.warning(self, APP_NAME, problem)
+            return
+        self.central_repo.setText(folder)
+        self.stack.setCurrentIndex(1)
+
     def make_dirs(self):
         self.central_repo_dir = self.central_repo.text()
         if not Path(self.central_repo_dir).exists():
@@ -130,26 +144,26 @@ class InitUI(QMainWindow):
         for folder in self.folders_to_make:
             sub_folder = Path(self.central_repo_dir) / folder
             sub_folder.mkdir(parents=True, exist_ok=True)
-        with open(self.current_dir / "_resources" / "init_config" / "editor_config.json", mode="r", encoding="utf-8") as f:
-            sample_editor_config = json.load(f)
-        with open(Path(self.central_repo_dir).resolve() / "config" / "editor_config.json", mode="w", encoding="utf-8") as f:
-            json.dump(sample_editor_config, f, ensure_ascii=False, indent=4)
-        with open(self.current_dir / "_resources" / "init_config" / "app_config.json", mode="r", encoding="utf-8") as f:
-            sample_app_config = json.load(f)
-        with open(Path(self.central_repo_dir).resolve() / "config" /"app_config.json", mode="w", encoding="utf-8") as f:
-            json.dump(sample_app_config, f, ensure_ascii=False, indent=4)
-        with open(Path(self.central_repo_dir) / "resources_lib" / "resources_profile.json", mode="w", encoding="utf-8") as f:
-            json.dump({}, f, ensure_ascii=False, indent=4)
-        settings = QSettings("App", "oxoria")
+        # Files that already exist are kept, so that an existing library can be used again
+        if self.import_checkbox.isChecked() and self.original_library is not None and not has_library(self.central_repo_dir):
+            copy_library(self.original_library, self.central_repo_dir)
+        for name in ("editor_config.json", "app_config.json"):
+            config_file = Path(self.central_repo_dir) / "config" / name
+            if not config_file.exists():
+                shutil.copyfile(self.current_dir / "_resources/init_config" / name, config_file)
+        if not has_library(self.central_repo_dir):
+            with open(Path(self.central_repo_dir) / "resources_lib" / "resources_profile.json", mode="w", encoding="utf-8") as f:
+                json.dump({}, f, ensure_ascii=False, indent=4)
+        settings = app_settings()
         settings.setValue("central_repo_dir", self.central_repo_dir)
         env_file = find_dotenv()
         if env_file:
-            set_key(env_file, "OXORIA_CENTRAL_REPO_DIR", self.central_repo_dir)
+            set_key(env_file, DATA_DIR_ENV, self.central_repo_dir)
         GBVar.DATA_DIR = self.central_repo_dir
 
     def open_capture_monitor(self):
         situation = "true" if self.use_capture_checkbox.isChecked() else "false"
-        QSettings("App", "oxoria").setValue("use_capture_monitor", situation)
+        app_settings().setValue("use_capture_monitor", situation)
         if self.use_capture_checkbox.isChecked():
             app_api = AppAPI()
             app_api.run_capture_monitor()

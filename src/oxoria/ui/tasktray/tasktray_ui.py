@@ -1,3 +1,4 @@
+# Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import tkinter as tk
 import subprocess
 import os
@@ -13,6 +14,7 @@ from PIL import ImageGrab
 from dotenv import load_dotenv
 from pynput import keyboard
 
+from oxoria.branding import APP_NAME, CAPTURE_MONITOR_TITLE, DATA_DIR_ENV
 from oxoria.cmd.resources_api import ResourcesAPI
 
 class TkinterWindow:
@@ -69,7 +71,7 @@ class TkinterWindow:
 
     def tkinter_gui(self):
         self.window.geometry("650x300")
-        self.window.title("OXORIA Screen Capture Registration")
+        self.window.title(f"{APP_NAME} Screen Capture Registration")
 
         tk.Label(self.window,
                  text="resource name").place(x=30, y=30)
@@ -95,7 +97,7 @@ class TkinterWindow:
 class CaptureImageTaskTray:
     def __init__(self):
         load_dotenv()
-        self.central_repo_dir = os.environ.get("OXORIA_CENTRAL_REPO_DIR", None)
+        self.central_repo_dir = os.environ.get(DATA_DIR_ENV, None)
         self.msgq = queue.Queue()
         self.root = tk.Tk()
         self.root.withdraw()
@@ -143,7 +145,7 @@ class CaptureImageTaskTray:
 
     def trigger(self):
         print(f"Capture Monitor on PID : {os.getpid()}")
-        setproctitle.setproctitle("Oxoria Screen Capture Monitor")
+        setproctitle.setproctitle(CAPTURE_MONITOR_TITLE)
         t = threading.Thread(target=self._hotkey_loop, 
                              daemon=True)
         t.start()
