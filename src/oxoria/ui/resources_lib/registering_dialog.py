@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import QPixmap
 from PySide6.QtCore import Qt, QSettings
 
-from oxoria.ui.resources_lib.side_panel import SidePanel
+from oxoria.ui.ui_var import UI_Var
 from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.cmd.search_api import SearchAPI
 
@@ -116,9 +116,7 @@ class RegisterResourcesDialog(QDialog):
                                            profile=resource_profile)
         search_api = SearchAPI()
         search_api.append_search_base(kw=str(self.memo_input.text()))
-        side_panel = SidePanel()
-        side_panel.append_tree(pointer=self.img_hash,
-                               profile=resource_profile)
+        UI_Var.MAIN_WINDOW.side_panel._build_ui()
         self.accept()
         return True
     

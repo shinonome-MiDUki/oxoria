@@ -89,13 +89,18 @@ class SidePanel(QWidget):
         self.resources_index_path = self.resource_lib_dir / "resources_profile.json"
         self.setMinimumWidth(Cfg.editor_config().sidebar_min)
         self.setMaximumWidth(Cfg.editor_config().sidebar_max)
+        self.root_layout = QVBoxLayout(self)
+        self.root_layout.setContentsMargins(0, 0, 0, 0)
+        self.root_layout.setSpacing(0)
         self._build_ui()
         self._apply_style()
 
     def _build_ui(self):
-        root_layout = QVBoxLayout(self)
-        root_layout.setContentsMargins(0, 0, 0, 0)
-        root_layout.setSpacing(0)
+        while self.root_layout.count():
+            widget = self.root_layout.takeAt(0).widget()
+            if widget is not None:
+                widget.hide()
+                widget.deleteLater()
 
         # ── タイトルバー ──────────────────────
         title_bar = QWidget()
@@ -156,15 +161,6 @@ class SidePanel(QWidget):
         self.tree.setIndentation(16)
         self.tree.setRootIsDecorated(True)
         self.tree.itemClicked.connect(self._on_item_clicked)
-        self._populate_tree()
-
-        # ── 組み立て ──────────────────────────
-        root_layout.addWidget(title_bar)
-        root_layout.addWidget(search_frame)
-        root_layout.addWidget(filter_frame)
-        root_layout.addWidget(self.tree, stretch=1)
-
-    def _populate_tree(self):
         with open(self.resources_index_path, "r", encoding="utf-8") as f:
             resources_data = json.load(f)
 
@@ -197,38 +193,11 @@ class SidePanel(QWidget):
             self.tree.setItemWidget(child_item, 0, resource_icon)
             child_item.setSizeHint(0, resource_icon.sizeHint())
 
-    def append_tree(self, 
-                     pointer: str,
-                     profile: dict
-                     ) -> None:
-        img_path = profile.get("path", "")
-        name = profile.get("name", "Unnamed Resource")
-        memo = profile.get("memo", "")
-        tags = profile.get("tags", [])
-        category = profile.get("category", "Uncategorized")
-        for i in range(self.tree.topLevelItemCount()):
-            catagory_item = self.tree.topLevelItem(i)
-            if catagory_item.text(0) == category:
-                tree_item_to_append = catagory_item
-                break
-        else:
-            tree_item_to_append = QTreeWidgetItem(self.tree)
-            tree_item_to_append.setText(0, category)
-            tree_item_to_append.setExpanded(True)
-            font = tree_item_to_append.font(0)
-            font.setBold(True)
-            tree_item_to_append.setFont(0, font)
-            tree_item_to_append.setForeground(0, QColor("#9D9D9D"))
-        if img_path == "" or not Path(img_path).exists():
-            return
-        resource_icon = ResourceIcon(pointer=pointer,
-                            resource_name=name, 
-                            memo_text=memo, 
-                            tags=tags, 
-                            img_path=img_path)
-        child_item = QTreeWidgetItem(tree_item_to_append)
-        self.tree.setItemWidget(child_item, 0, resource_icon)
-        child_item.setSizeHint(0, resource_icon.sizeHint())
+        # ── 組み立て ──────────────────────────
+        self.root_layout.addWidget(title_bar)
+        self.root_layout.addWidget(search_frame)
+        self.root_layout.addWidget(filter_frame)
+        self.root_layout.addWidget(self.tree, stretch=1)
 
     def _filter_tree(self,
                      pointer_list: list[str] = None

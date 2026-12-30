@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, 
     QMenu, QToolBar
 )
-from PySide6.QtCore import Qt, QSettings
+from PySide6.QtCore import Qt, QSettings, QTimer
 from PySide6.QtGui import QAction
 
 from oxoria.ui.canvas_area.ctx_menu import CanvasCtxMenu
@@ -61,12 +61,25 @@ class MainWindow(QMainWindow):
                 "Oxoria launched"
             )
 
+        self.temp_resources_timer = QTimer(self)
+        self.temp_resources_timer.timeout.connect(self.refresh_temp_registered_resource)
+        self.temp_resources_timer.start(1000)
+
+    def refresh_temp_registered_resource(self):
+        if self.check_temp_registered_resource():
+            self.side_panel._build_ui()
+
     def check_temp_registered_resource(self):
         temp_resources_path = Path(QSettings("App", "oxoria").value("central_repo_dir")) / "resources_lib/temp_resources.json"
         if temp_resources_path.exists():
+            claimed_path = temp_resources_path.with_name(f"temp_resources_{os.getpid()}.json")
+            try:
+                with open(temp_resources_path, "r", encoding="utf-8") as f:
+                    temp_resources = json.load(f)
+                temp_resources_path.rename(claimed_path)
+            except (FileNotFoundError, json.JSONDecodeError):
+                return False
             resource_api = ResourcesAPI()
-            with open(temp_resources_path, "r", encoding="utf-8") as f:
-                temp_resources = json.load(f)
             for k, v in temp_resources.items():
                 path = Path(v["path"])
                 if not path.exists():
@@ -84,6 +97,7 @@ class MainWindow(QMainWindow):
                     continue
                 search_api = SearchAPI()
                 search_api.append_search_base(kw=v["memo"])
-            temp_resources_path.unlink()
+            claimed_path.unlink()
+            return True
         else:
-            return
+            return False
