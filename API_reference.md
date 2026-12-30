@@ -417,6 +417,32 @@ Returns whether any item is currently selected on the canvas.
 
 ---
 
+### `undo` / `redo`
+
+Steps back and forward through changes to the canvas. The history is cleared when a file is opened or the canvas is cleared.
+
+### `delete_selected`
+
+Deletes the selected items. A selected group is deleted with its members.
+
+### `rotate_selected(angle: float)`
+
+Rotates the selection clockwise by `angle` degrees. A group turns as one.
+
+### `flip_selected(direction: str = "horizontal")`
+
+Mirrors the selection. `direction` is `"horizontal"` or `"vertical"`. Memos are moved but not mirrored.
+
+### `align_selected(edge: str)`
+
+Aligns at least two items. `edge` is `"left"`, `"center"`, `"right"`, `"top"`, `"middle"` or `"bottom"`.
+
+### `distribute_selected(direction: str = "horizontal")`
+
+Makes the gaps between at least three items equal.
+
+---
+
 ### `set_to_origin`
 
 Resets the canvas view transform, centers on the origin, and applies a default zoom scale of `0.15`.
@@ -666,6 +692,12 @@ Returns all resource pointers matching the specified category.
 |---|---|
 | **Signature** | `filter_pointer_with_memo(self, kw: str)` |
 | **Notes** | ⚠️ Method body is `pass`; not yet implemented. |
+
+---
+
+### `delete_resource(pointer: str) -> bool`
+
+Removes a resource and moves its file to the recycle bin. Returns `False` and changes nothing if the file cannot be moved.
 
 ---
 

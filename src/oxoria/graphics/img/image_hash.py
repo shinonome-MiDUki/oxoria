@@ -59,6 +59,9 @@ class ImageHashing:
                    hash_set: set
                    ) -> None:
         hash_set.add(hash_value)
+        self.save_hash_set(hash_set)
+
+    def save_hash_set(self, hash_set: set) -> None:
         with open(self.hash_set_path, "wb") as f:
             pickle.dump(hash_set, f)
         

@@ -9,6 +9,7 @@ class UI_Var:
     SIDEBAR_MAX     = 700     # サイドパネルの最大幅 (px)s
     MAIN_CANVAS = None
     MAIN_WINDOW = None
+    SIDE_PANEL = None
 
 class Config_Var:
     DATA_DIR = None

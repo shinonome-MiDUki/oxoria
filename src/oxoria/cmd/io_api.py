@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QGraphicsScene, QGraphicsPixmapItem
 
 from oxoria.cmd.canvas_api import CanvasAPI
 from oxoria.ui.ui_var import UI_Var
+from oxoria.global_var import GBVar
 from oxoria.ui.canvas_area.graphics_item import ImageItem
 from oxoria.ui.canvas_area.group_item import ImageGroupItem
 
@@ -125,3 +126,5 @@ class IoAPI:
                     group.add_member(item)
 
         file.close()
+        GBVar.LOADED_FILE = str(opening_path)
+        main_canvas.history.reset()

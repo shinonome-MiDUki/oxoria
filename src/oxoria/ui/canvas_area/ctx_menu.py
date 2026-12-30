@@ -40,6 +40,31 @@ class CanvasCtxMenu(MainCanvas):
         ungrouping_action.triggered.connect(lambda: self.ungroup_items())
         ungrouping_action.setEnabled(
             any(isinstance(item, ImageGroupItem) for item in selected_items))
+        canvas_api = CanvasAPI()
+        transform_submenu = menu.addMenu('Rotate / Flip')
+        transform_submenu.setEnabled(len(selected_items) >= 1)
+        self.fill_submenu(transform_submenu, [
+            ('Rotate right 90°', lambda: canvas_api.rotate_selected(90)),
+            ('Rotate left 90°', lambda: canvas_api.rotate_selected(-90)),
+            ('Rotate by angle...', lambda: canvas_api.rotate_selected_by_dialog()),
+            None,
+            ('Flip horizontal', lambda: canvas_api.flip_selected("horizontal")),
+            ('Flip vertical', lambda: canvas_api.flip_selected("vertical"))
+        ])
+        align_submenu = menu.addMenu('Align')
+        align_submenu.setEnabled(len(selected_items) >= 2)
+        self.fill_submenu(align_submenu, [
+            ('Align left', lambda: canvas_api.align_selected("left")),
+            ('Align center', lambda: canvas_api.align_selected("center")),
+            ('Align right', lambda: canvas_api.align_selected("right")),
+            None,
+            ('Align top', lambda: canvas_api.align_selected("top")),
+            ('Align middle', lambda: canvas_api.align_selected("middle")),
+            ('Align bottom', lambda: canvas_api.align_selected("bottom")),
+            None,
+            ('Distribute horizontally', lambda: canvas_api.distribute_selected("horizontal")),
+            ('Distribute vertically', lambda: canvas_api.distribute_selected("vertical"))
+        ])
         memo_action = menu.addAction('Add memo')
         memo_action.triggered.connect(lambda: self.add_memo_paper())
         menu.addSeparator()
@@ -47,6 +72,14 @@ class CanvasCtxMenu(MainCanvas):
         self.cv_submenu_ctx(cv_submenu)
 
         menu.exec_(self.mapToGlobal(pos))
+
+    def fill_submenu(self, submenu: QMenu, entries: list):
+        for entry in entries:
+            if entry is None:
+                submenu.addSeparator()
+                continue
+            label, command = entry
+            submenu.addAction(label).triggered.connect(lambda checked=False, run=command: run())
 
     def cv_submenu_ctx(self, submenu: QMenu):
         tobw_action = submenu.addAction("To Black-White")
@@ -72,8 +105,7 @@ class CanvasCtxMenu(MainCanvas):
 
 
     def delete_images(self):
-        for item in self.scene().selectedItems():
-            self.scene().removeItem(item)
+        CanvasAPI().delete_selected()
 
     def reset_transform(self):
         CanvasAPI().set_to_origin()

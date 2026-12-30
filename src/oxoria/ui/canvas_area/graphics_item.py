@@ -40,6 +40,8 @@ class ImageItem(QGraphicsPixmapItem):
         }
         self.original_path = None
         self.pointer = None
+        # Identifies the unedited library image this item was created from
+        self.library_key = None
         self.setFlag(QGraphicsPixmapItem.GraphicsItemFlag.ItemIsFocusable, True)
 
         self._place_handles()
@@ -55,6 +57,19 @@ class ImageItem(QGraphicsPixmapItem):
             mode = Qt.TransformationMode.SmoothTransformation
         )
         return scaled
+
+    def show_pixmap(self, pixmap):
+        """Display an already scaled pixmap and fit the handles to it"""
+        self.prepareGeometryChange()
+        self.setPixmap(pixmap)
+        self.img_w = self.boundingRect().width()
+        self.img_h = self.boundingRect().height()
+        self._place_handles()
+
+    def set_handles_visible(self, visible: bool):
+        for handle in self.handles.values():
+            handle.is_activated = False
+            handle.setVisible(visible)
 
     def _place_handles(self):
         w = self.img_w

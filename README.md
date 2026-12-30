@@ -45,12 +45,21 @@ Every UI action and internal operation maps to a Python function. Combine them f
 | Group | `Ctrl+G`, or right-click → **Group items** |
 | Ungroup | `Ctrl+Shift+G`, or right-click → **Ungroup items** |
 | Change group frame color | Select a group and press `C` |
+| Undo / Redo | `Ctrl+Z` / `Ctrl+Y` or `Ctrl+Shift+Z` |
+| Save | `Ctrl+S` |
+| Delete | `Delete` |
+| Rotate right / left 90° | `Ctrl+R` / `Ctrl+Shift+R`, or **Rotate by angle...** in the menu |
+| Flip horizontal / vertical | `Ctrl+H` / `Ctrl+Shift+H` |
+| Align / Distribute | Select several items, then right-click → **Align** |
+| Edit or delete a library image | Right-click it in **My Resources** |
+| Export / import a canvas | **File → Export archive / Import archive** (`.oxoarchive`) |
 
 On macOS, use `⌘` in place of `Ctrl`.
 
 - To resize an image or edit a memo that belongs to a group, ungroup it first.
 - Grouping several groups together merges them into one group.
-- If you used Oxoria before grouping was added, your `config/editor_config.json` does not have the **Group** / **Ungroup** menu entries or their shortcuts. The right-click menu works either way.
+- Menu entries added in newer versions appear even if they are not in your `config/editor_config.json`.
+- Undo covers the canvas only. Changes to the library cannot be undone, but deleted image files go to the recycle bin.
 
 ---
 

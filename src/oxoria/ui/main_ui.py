@@ -44,6 +44,7 @@ class MainWindow(QMainWindow):
         self.splitter = Splitter(Qt.Orientation.Horizontal)
 
         self.side_panel = SidePanel()
+        UI_Var.SIDE_PANEL = self.side_panel
         self.canvas = CanvasCtxMenu()
 
         self.splitter.addWidget(self.side_panel)
@@ -74,7 +75,7 @@ class MainWindow(QMainWindow):
                 resource_profile = resource_api.make_resource_profile(img_path=str(path),
                                                                     name=v["name"],
                                                                     memo=v["memo"],
-                                                                    tags=["a", "b", "c"])
+                                                                    tags=v.get("tags", []))
                 import_status = resource_api.import_resource(img_hash=None,
                                                              img_path=path,
                                                              profile=resource_profile,

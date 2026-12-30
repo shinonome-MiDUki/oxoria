@@ -50,7 +50,7 @@ class TkinterWindow:
             "name" : resource_name,
             "memo" : resource_memo,
             "path" : str(correct_file_path),
-            "tags" : ["a", "b", "c"]
+            "tags" : []
         }
         if correct_file_path.exists():
             self.window.destroy()

@@ -6,7 +6,7 @@ from pathlib import Path
 from PySide6.QtWidgets import (
     QWidget,QVBoxLayout, QHBoxLayout, QLineEdit, 
     QTreeWidget, QTreeWidgetItem,QLabel, QPushButton,
-    QComboBox
+    QComboBox, QMenu, QMessageBox
 )
 from PySide6.QtGui import (
     QColor, QPixmap, QDrag
@@ -16,8 +16,10 @@ from PySide6.QtCore import (
 )
 
 from oxoria.cmd.search_api import SearchAPI
+from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.cmd.config_api import UseConfigData as Cfg
 from oxoria.global_var import GBVar
+from oxoria.ui.resources_lib.edit_dialog import EditResourceDialog
 
 
 class SearchMode(StrEnum):
@@ -25,7 +27,13 @@ class SearchMode(StrEnum):
     KEYWORD = "keyword"
 
 
+ALL_TAGS = "All tags"
+
+
 class ResourceIcon(QWidget):
+    edit_requested = Signal(str)
+    delete_requested = Signal(str)
+
     def __init__(self, 
                  pointer: str,
                  resource_name: str,
@@ -75,6 +83,16 @@ class ResourceIcon(QWidget):
             drag.setMimeData(drag_mime_data)
             drag.setPixmap(self.thumbnail.pixmap())
             drag.exec(Qt.CopyAction)
+
+    def contextMenuEvent(self, event):
+        menu = QMenu()
+        edit_action = menu.addAction("Edit...")
+        delete_action = menu.addAction("Delete from library...")
+        chosen = menu.exec(event.globalPos())
+        if chosen is edit_action:
+            self.edit_requested.emit(self.pointer)
+        elif chosen is delete_action:
+            self.delete_requested.emit(self.pointer)
 
 class SidePanel(QWidget):
     """
@@ -142,12 +160,11 @@ class SidePanel(QWidget):
         ff_layout.setContentsMargins(8, 0, 8, 4)
         ff_layout.setSpacing(4)
 
-        for label in ("A", "B", "C"):
-            btn = QPushButton(label)
-            btn.setObjectName("filterBtn")
-            btn.setCheckable(True)
-            ff_layout.addWidget(btn)
-        ff_layout.addStretch()
+        self.tag_combo = QComboBox()
+        self.tag_combo.setStyleSheet("color: #BBBBBB;")
+        self.tag_combo.activated.connect(self._apply_filter)
+        ff_layout.addWidget(self.tag_combo)
+        self.found_pointers = None
 
         # ── ツリービュー ──────────────────────
         self.tree = QTreeWidget()
@@ -156,13 +173,24 @@ class SidePanel(QWidget):
         self.tree.setIndentation(16)
         self.tree.setRootIsDecorated(True)
         self.tree.itemClicked.connect(self._on_item_clicked)
-        self._populate_tree()
+        self.reload()
 
         # ── 組み立て ──────────────────────────
         root_layout.addWidget(title_bar)
         root_layout.addWidget(search_frame)
         root_layout.addWidget(filter_frame)
         root_layout.addWidget(self.tree, stretch=1)
+
+    def reload(self) -> None:
+        """Read the library again, keeping the current search and tag"""
+        current_tag = self.tag_combo.currentText()
+        self.tag_combo.clear()
+        self.tag_combo.addItem(ALL_TAGS)
+        self.tag_combo.addItems(ResourcesAPI(str(self.resource_lib_dir.parent)).get_tags())
+        self.tag_combo.setCurrentIndex(max(0, self.tag_combo.findText(current_tag)))
+        self.tree.clear()
+        self._populate_tree()
+        self._apply_filter()
 
     def _populate_tree(self):
         with open(self.resources_index_path, "r", encoding="utf-8") as f:
@@ -175,7 +203,7 @@ class SidePanel(QWidget):
             name = resource.get("name", "Unnamed Resource")
             memo = resource.get("memo", "")
             tags = resource.get("tags", [])
-            category = resource.get("category", "Uncategorized")
+            category = resource.get("category") or "Uncategorized"
             if category not in catagories:
                 tree_item = QTreeWidgetItem(self.tree)
                 tree_item.setText(0, category)
@@ -192,81 +220,55 @@ class SidePanel(QWidget):
                                 memo_text=memo, 
                                 tags=tags, 
                                 img_path=img_path)
+            # Queued, because the library list is rebuilt while handling these
+            resource_icon.edit_requested.connect(self.edit_resource, Qt.QueuedConnection)
+            resource_icon.delete_requested.connect(self.delete_resource, Qt.QueuedConnection)
             tree_item_to_append = catagories[category]
             child_item = QTreeWidgetItem(tree_item_to_append)
             self.tree.setItemWidget(child_item, 0, resource_icon)
             child_item.setSizeHint(0, resource_icon.sizeHint())
 
-    def append_tree(self, 
-                     pointer: str,
-                     profile: dict
-                     ) -> None:
-        img_path = profile.get("path", "")
-        name = profile.get("name", "Unnamed Resource")
-        memo = profile.get("memo", "")
-        tags = profile.get("tags", [])
-        category = profile.get("category", "Uncategorized")
-        for i in range(self.tree.topLevelItemCount()):
-            catagory_item = self.tree.topLevelItem(i)
-            if catagory_item.text(0) == category:
-                tree_item_to_append = catagory_item
-                break
-        else:
-            tree_item_to_append = QTreeWidgetItem(self.tree)
-            tree_item_to_append.setText(0, category)
-            tree_item_to_append.setExpanded(True)
-            font = tree_item_to_append.font(0)
-            font.setBold(True)
-            tree_item_to_append.setFont(0, font)
-            tree_item_to_append.setForeground(0, QColor("#9D9D9D"))
-        if img_path == "" or not Path(img_path).exists():
-            return
-        resource_icon = ResourceIcon(pointer=pointer,
-                            resource_name=name, 
-                            memo_text=memo, 
-                            tags=tags, 
-                            img_path=img_path)
-        child_item = QTreeWidgetItem(tree_item_to_append)
-        self.tree.setItemWidget(child_item, 0, resource_icon)
-        child_item.setSizeHint(0, resource_icon.sizeHint())
+    def edit_resource(self, pointer: str) -> None:
+        if EditResourceDialog(pointer, self.window()).exec():
+            self.reload()
 
-    def _filter_tree(self,
-                     pointer_list: list[str] = None
-                     ) -> None:
-        if pointer_list is None:
-            for i in range(self.tree.topLevelItemCount()):
-                catagory_item = self.tree.topLevelItem(i)
-                for j in range(catagory_item.childCount()):
-                    child_item = catagory_item.child(j)
-                    child_item.setHidden(False)
+    def delete_resource(self, pointer: str) -> None:
+        resources_api = ResourcesAPI()
+        profile = resources_api.get_resources_profile()[pointer]
+        answer = QMessageBox.question(
+            self.window(), "Delete from library",
+            f"Delete \"{profile.get('name', '')}\" from the library?\n"
+            "The image file will be moved to the recycle bin.\n"
+            "Images already placed on the canvas will stay.")
+        if answer != QMessageBox.StandardButton.Yes:
             return
+        if not resources_api.delete_resource(pointer):
+            QMessageBox.warning(self.window(), "Delete from library",
+                                "The image file could not be moved to the recycle bin.")
+            return
+        SearchAPI().remove_search_base(profile.get("memo", ""))
+        self.reload()
+
+    def _apply_filter(self, _index: int = 0) -> None:
+        """Show the items that match both the search and the chosen tag"""
+        tag = self.tag_combo.currentText() if self.tag_combo.currentIndex() > 0 else None
         for i in range(self.tree.topLevelItemCount()):
             catagory_item = self.tree.topLevelItem(i)
+            has_match = False
             for j in range(catagory_item.childCount()):
                 child_item = catagory_item.child(j)
                 resource_icon = self.tree.itemWidget(child_item, 0)
-                if resource_icon.pointer in pointer_list:
-                    child_item.setHidden(False)
-                else:
-                    child_item.setHidden(True)
-
-    def _search_item(self,
-                     target_pointer: str
-                     ) -> None:
-        for i in range(self.tree.topLevelItemCount()):
-            catagory_item = self.tree.topLevelItem(i)
-            for j in range(catagory_item.childCount()):
-                child_item = catagory_item.child(j)
-                resource_icon = self.tree.itemWidget(child_item, 0)
-                if resource_icon.pointer == target_pointer:
-                    child_item.setHidden(False)
-                else:
-                    child_item.setHidden(True)
+                is_match = ((self.found_pointers is None or resource_icon.pointer in self.found_pointers)
+                            and (tag is None or tag in resource_icon.tags))
+                child_item.setHidden(not is_match)
+                has_match = has_match or is_match
+            catagory_item.setHidden(not has_match)
 
     def _on_search_changed(self):
         kw = self.search_box.text().strip()
+        self.found_pointers = None
         if kw == "":
-            self._filter_tree()
+            self._apply_filter()
             return
         search_api = SearchAPI()
         search_mode = self.search_mode_combo.currentText()
@@ -276,16 +278,13 @@ class SidePanel(QWidget):
                                                                 return_num=Cfg.app_config().distance_search_length,
                                                                 cutoff=Cfg.app_config().distance_search_cutoff)
             if suitable_pointer_list and suitable_pointer_list[0] is not None:
-                self._search_item(target_pointer=suitable_pointer_list[0])
-            else:
-                self._filter_tree()
+                self.found_pointers = suitable_pointer_list[:1]
         elif search_mode == SearchMode.SEMANTIC:
             suitable_pointer_list = search_api.semantic_search_kw_to_pointer(kw=self.search_box.text(),
                                                                              return_num=Cfg.app_config().semantic_search_length,
                                                                              cutoff=Cfg.app_config().semantic_search_cutoff)
-            self._filter_tree(pointer_list=suitable_pointer_list)
-        else:
-            return
+            self.found_pointers = suitable_pointer_list
+        self._apply_filter()
 
     def _on_item_clicked(self, item, column):
         pass  
@@ -336,22 +335,6 @@ class SidePanel(QWidget):
                 }
                 QWidget#filterFrame {
                     background: #252526;
-                }
-                QPushButton#filterBtn {
-                    background: #3C3C3C;
-                    color: #9D9D9D;
-                    border: none;
-                    border-radius: 3px;
-                    padding: 2px 8px;
-                    font-size: 11px;
-                }
-                QPushButton#filterBtn:hover {
-                    background: #4A4A4A;
-                    color: #D4D4D4;
-                }
-                QPushButton#filterBtn:checked {
-                    background: #007ACC;
-                    color: #FFFFFF;
                 }
                 QTreeWidget#SearchTree {
                     color: #CCCCCC;

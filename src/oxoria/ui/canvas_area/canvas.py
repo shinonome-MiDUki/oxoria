@@ -15,6 +15,7 @@ from PySide6.QtGui import (
 )
 
 from oxoria.ui.canvas_area.graphics_item import ImageItem
+from oxoria.ui.canvas_area.history import CanvasHistory
 from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.cmd.canvas_api import CanvasAPI
 from oxoria.cmd.io_api import IoAPI
@@ -50,6 +51,7 @@ class MainCanvas(QGraphicsView):
         self.panning     = False
         self.pan_start   = QPoint()
         UI_Var.MAIN_CANVAS = self
+        self.history = CanvasHistory(self)
 
     def drawBackground(self, painter, rect):
         super().drawBackground(painter, rect)
@@ -152,9 +154,12 @@ class MainCanvas(QGraphicsView):
                 std_menu_cmd.new_canvas()
             IoAPI.open_oxoria_file(opening_path=path)
             return
+        if extension == "oxoarchive":
+            StdMenuCmd().import_archive(archive_path=path)
+            return
         if extension not in ["bmp", "cur", "gif", "ico", "jfif", "jpeg",
                              "jpg", "pbm", "pgm", "png", "ppm", "svg", 
-                             "svgz", "xbm", "xpm"]:
+                             "svgz", "webp", "xbm", "xpm"]:
             return
         resources_api = ResourcesAPI()
         existance_status = resources_api.check_exists(img_hash=None,
@@ -185,6 +190,7 @@ class MainCanvas(QGraphicsView):
             item = ImageItem(pm, scene_pos)
             item.original_path = path
             item.pointer = img_hash
+            item.library_key = pm.cacheKey()
             self.scene().addItem(item)
 
     def dropEvent(self, event):
@@ -222,6 +228,10 @@ class MainCanvas(QGraphicsView):
             and modifiers == Qt.KeyboardModifier.NoModifier
             and not self.is_editing_text()
             and self.choose_group_color()):
+            event.accept()
+            return
+        if event.key() == Qt.Key.Key_Delete and not self.is_editing_text():
+            CanvasAPI().delete_selected()
             event.accept()
             return
         if modifiers & Qt.KeyboardModifier.ControlModifier:

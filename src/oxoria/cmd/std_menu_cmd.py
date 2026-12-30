@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from PySide6.QtWidgets import QFileDialog
+from PySide6.QtWidgets import QFileDialog, QMessageBox
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
 
@@ -12,6 +12,7 @@ from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.cmd.app_api import AppAPI
 from oxoria.cmd.io_api import IoAPI
 from oxoria.cmd.package_api import PackageAPI
+from oxoria.cmd.archive_api import ArchiveAPI, ArchiveError
 
 
 class StdMenuCmd:
@@ -34,7 +35,7 @@ class StdMenuCmd:
             GBVar.OPENED_FILE = saving_file
 
     def save_file(self) -> None:
-        opened_file = GBVar.OPENED_FILE
+        opened_file = GBVar.OPENED_FILE or GBVar.LOADED_FILE
         if opened_file is None:
             self.save_as()
         else:
@@ -79,6 +80,22 @@ class StdMenuCmd:
         if archive_file_path:
             archive_file_path = Path(archive_file_path).with_suffix(".oxoarchive")
             self.canvas_api.wrap_canvas(archive_file_path)
+
+    def import_archive(self, archive_path: str | None = None) -> None:
+        main_window = UI_Var.MAIN_WINDOW
+        if main_window is None:
+            return
+        if archive_path is None:
+            archive_path, _ = QFileDialog.getOpenFileName(
+                main_window,
+                caption="Import canvas archive",
+                filter="Oxoria Canvas Archive (*.oxoarchive)")
+        if not archive_path:
+            return
+        try:
+            ArchiveAPI().import_archive(archive_path)
+        except ArchiveError as e:
+            QMessageBox.warning(main_window, "Import canvas archive", str(e))
 
     def new_window(self) -> None:
         self.app_api.open_new_window()

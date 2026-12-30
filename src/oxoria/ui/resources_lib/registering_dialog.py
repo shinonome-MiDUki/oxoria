@@ -8,14 +8,15 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import QPixmap
 from PySide6.QtCore import Qt, QSettings
 
-from oxoria.ui.resources_lib.side_panel import SidePanel
+from oxoria.ui.resources_lib.tag_category_input import TagCategoryInput
+from oxoria.ui.ui_var import UI_Var
 from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.cmd.search_api import SearchAPI
 
 class RegisterResourcesDialog(QDialog):
     PREVIEW_MAX_W = 600
     PREVIEW_MAX_H = 345
-    FORM_RESERVE_H = 220
+    FORM_RESERVE_H = 290
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -65,6 +66,8 @@ class RegisterResourcesDialog(QDialog):
         self.memo_input = QLineEdit()
         self.memo_input.setPlaceholderText("Memo")
         input_fields_layout.addWidget(self.memo_input)
+        self.tag_category_input = TagCategoryInput()
+        input_fields_layout.addWidget(self.tag_category_input)
         layout.addLayout(input_fields_layout)
 
         button_layout = QHBoxLayout()
@@ -110,15 +113,15 @@ class RegisterResourcesDialog(QDialog):
         resource_profile = self.resources_api.make_resource_profile(img_path=str(self.img_path),
                                                                     name=str(self.name_input.text()),
                                                                     memo=str(self.memo_input.text()),
-                                                                    tags=["a", "b", "c"])
+                                                                    tags=self.tag_category_input.tags(),
+                                                                    category=self.tag_category_input.category())
         self.resources_api.import_resource(img_hash=self.img_hash,
                                            img_path=str(self.img_path), 
                                            profile=resource_profile)
         search_api = SearchAPI()
         search_api.append_search_base(kw=str(self.memo_input.text()))
-        side_panel = SidePanel()
-        side_panel.append_tree(pointer=self.img_hash,
-                               profile=resource_profile)
+        if UI_Var.SIDE_PANEL is not None:
+            UI_Var.SIDE_PANEL.reload()
         self.accept()
         return True
     
