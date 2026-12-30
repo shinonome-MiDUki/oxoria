@@ -47,7 +47,8 @@ class MenuBar():
             merged[menu_name] = {}
             for name in [*default_entries, *(name for name in user_entries if name not in default_entries)]:
                 default_entry = default_entries.get(name, {})
-                entry = user_entries.get(name, default_entry)
+                # Older config files list entries without an action, which did nothing
+                entry = user_entries.get(name) or default_entry
                 if entry.get("action") == default_entry.get("action"):
                     entry = {**default_entry, **entry}
                 merged[menu_name][name] = entry
@@ -73,13 +74,17 @@ class MenuBar():
             "package": package_api,
             "cfg": Cfg
         }
-        for menu_item in self.config["menu_bar"]:
+        for menu_item, entries in self.config["menu_bar"].items():
+            if isinstance(entries, dict) and not any(entry.get("action") for entry in entries.values()):
+                continue
             menu_item_obj = self.menu_bar.addMenu(str(menu_item))
             if not isinstance(self.config["menu_bar"][menu_item], dict):
                 continue
             for action_name, action_config in self.config["menu_bar"][menu_item].items():
                 if action_config.get("separator", None) is not None:
                     menu_item_obj.addSeparator()
+                    continue
+                if action_config.get("action", None) is None:
                     continue
                 action = QAction(action_name, self.main_window)
                 if action_config.get("action", None) is not None:

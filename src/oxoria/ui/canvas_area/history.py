@@ -25,6 +25,7 @@ class ItemState:
         if isinstance(item, ImageItem):
             self.base_pixmap = item.base_pixmap
             self.pixmap = item.pixmap()
+            self.unprocessed_pixmap = item.unprocessed_pixmap
             self.content = (self.base_pixmap.cacheKey(), self.pixmap.cacheKey())
         elif isinstance(item, MemoItem):
             self.text = item.toPlainText()
@@ -43,6 +44,7 @@ class ItemState:
         item.setZValue(self.z)
         if isinstance(item, ImageItem):
             item.base_pixmap = self.base_pixmap
+            item.unprocessed_pixmap = self.unprocessed_pixmap
             item.show_pixmap(self.pixmap)
         elif isinstance(item, MemoItem) and item.toPlainText() != self.text:
             item.setPlainText(self.text)

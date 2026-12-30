@@ -74,6 +74,9 @@ class ArchiveAPI:
                         else:
                             entry["file"] = f"edited/{index}.png"
                             archive.writestr(entry["file"], self._to_png(item.base_pixmap))
+                        if item.unprocessed_pixmap is not None:
+                            entry["unprocessed_file"] = f"edited/{index}_unprocessed.png"
+                            archive.writestr(entry["unprocessed_file"], self._to_png(item.unprocessed_pixmap))
                         entry["w"] = item.pixmap().width()
                         entry["h"] = item.pixmap().height()
                     layout["items"].append(entry)
@@ -148,16 +151,23 @@ class ArchiveAPI:
         return {"items": items, "groups": []}
 
     @staticmethod
+    def _read_image(archive: zipfile.ZipFile, name: str) -> QPixmap:
+        pixmap = QPixmap()
+        if not pixmap.loadFromData(archive.read(name)):
+            raise ValueError(f"Unreadable image : {name}")
+        return pixmap
+
+    @staticmethod
     def _make_item(entry: dict, archive: zipfile.ZipFile) -> ImageItem | MemoItem:
         pos = QPointF(entry["x"], entry["y"])
         if "memo" in entry:
             item = MemoItem(pos)
             item.setPlainText(entry["memo"])
         else:
-            pixmap = QPixmap()
-            if not pixmap.loadFromData(archive.read(entry["file"])):
-                raise ValueError(f"Unreadable image : {entry['file']}")
+            pixmap = ArchiveAPI._read_image(archive, entry["file"])
             item = ImageItem(pixmap, pos)
+            if entry.get("unprocessed_file"):
+                item.unprocessed_pixmap = ArchiveAPI._read_image(archive, entry["unprocessed_file"])
             item.show_pixmap(pixmap.scaled(max(1, round(entry["w"])),
                                            max(1, round(entry["h"])),
                                            Qt.AspectRatioMode.KeepAspectRatio,

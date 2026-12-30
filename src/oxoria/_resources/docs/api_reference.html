@@ -181,7 +181,7 @@ def my_func(*args, cv_img: np.ndarray = None) -> np.ndarray:
           <tr><th>Returns</th><th></th></tr>
           <tr><td><span class="return-type">np.ndarray</span></td><td>RGBA image converted from grayscale</td></tr>
         </table>
-        <div class="note-box">Uses <code>cv2.COLOR_BGRA2GRAY</code> then <code>cv2.COLOR_GRAY2RGBA</code> for round-trip conversion.</div>
+        <div class="note-box">Uses <code>cv2.COLOR_RGBA2GRAY</code> then <code>cv2.COLOR_GRAY2RGBA</code> for round-trip conversion.</div>
       </div>
     </div>
 
@@ -192,13 +192,13 @@ def my_func(*args, cv_img: np.ndarray = None) -> np.ndarray:
         <span class="chevron">▼</span>
       </div>
       <div class="method-body">
-        <div class="sig-block">cls.recover_color(cv_img: np.ndarray = None) -> np.ndarray</div>
-        <p class="method-desc">Returns the image unchanged. Intended to restore a previously processed image to its original state.</p>
+        <div class="sig-block">cls.recover_color() -> None</div>
+        <p class="method-desc">Brings the selected images back to what they were before processing. Size, rotation and flips are kept.</p>
         <table>
           <tr><th>Returns</th><th></th></tr>
-          <tr><td><span class="return-type">np.ndarray</span></td><td>Original RGBA image as-is</td></tr>
+          <tr><td><span class="return-type">None</span></td><td></td></tr>
         </table>
-        <div class="note-box">This method is a pass-through; actual restoration depends on <code>base_pixmap</code> holding the original data.</div>
+        <div class="note-box">Calls <code>CanvasAPI().restore_unprocessed()</code>.</div>
       </div>
     </div>
 
@@ -588,7 +588,7 @@ def my_func(*args, cv_img: np.ndarray = None) -> np.ndarray:
       </div>
       <div class="method-body">
         <div class="sig-block">set_pixmap(self, pixmap: QPixmap, image_item: ImageItem) -> None</div>
-        <p class="method-desc">Replaces the pixmap of an <code>ImageItem</code> on the canvas, updating both <code>base_pixmap</code> and the displayed scaled version.</p>
+        <p class="method-desc">Replaces the pixmap of an <code>ImageItem</code> on the canvas, updating both <code>base_pixmap</code> and the displayed scaled version. It is shown at the same scale as before.</p>
         <table>
           <tr><th>Argument</th><th>Description</th></tr>
           <tr><td>pixmap</td><td>New <code>QPixmap</code> to assign</td></tr>

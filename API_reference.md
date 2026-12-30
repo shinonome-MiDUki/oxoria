@@ -66,20 +66,19 @@ Converts the selected image(s) to grayscale (black & white).
 | **Signature** | `cls.to_blackwhite(cv_img: np.ndarray = None) -> np.ndarray` |
 | **Arguments** | `cv_img` — injected automatically by `@opencv_convert`; do not pass manually |
 | **Returns** | `np.ndarray` — RGBA image converted from grayscale |
-| **Notes** | Uses `cv2.COLOR_BGRA2GRAY` then `cv2.COLOR_GRAY2RGBA` for round-trip conversion |
+| **Notes** | Uses `cv2.COLOR_RGBA2GRAY` then `cv2.COLOR_GRAY2RGBA`. Transparency is kept |
 
 ---
 
 ### `recover_color`
 
-Returns the image unchanged. Intended to restore a previously processed image to its original state.
+Brings the selected image(s) back to what they were before processing. Size, rotation and flips are kept.
 
 | | |
 |---|---|
-| **Signature** | `cls.recover_color(cv_img: np.ndarray = None) -> np.ndarray` |
-| **Arguments** | `cv_img` — injected automatically by `@opencv_convert` |
-| **Returns** | `np.ndarray` — original RGBA image as-is |
-| **Notes** | This method is a pass-through; actual restoration depends on `base_pixmap` holding the original data |
+| **Signature** | `cls.recover_color() -> None` |
+| **Returns** | `None` |
+| **Notes** | Calls `CanvasAPI().restore_unprocessed()` |
 
 ---
 
@@ -457,7 +456,7 @@ Resets the canvas view transform, centers on the origin, and applies a default z
 
 ### `set_pixmap`
 
-Replaces the pixmap of an `ImageItem` on the canvas, updating both `base_pixmap` and the displayed scaled version.
+Replaces the pixmap of an `ImageItem` on the canvas, updating both `base_pixmap` and the displayed scaled version. It is shown at the same scale as before, and `recover_color` can undo the replacement.
 
 | | |
 |---|---|

@@ -105,9 +105,6 @@
                 "action": "canvas.distribute_selected(\"vertical\")"
             }
         },
-        "Canvas": {},
-        "Windows": {},
-        "Resources": {},
         "Plugins": {
             "Separator1": {
                 "separator": 1
@@ -117,11 +114,12 @@
             }
         },
         "Help": {
-            "Documentation": {},
+            "Documentation": {
+                "action": "std.open_manual()"
+            },
             "Python API": {
                 "action": "std.open_api_ref()"
             },
-            "Contact us": {},
             "About OXORIA-NUBIUM": {
                 "action": "std.open_about()"
             }

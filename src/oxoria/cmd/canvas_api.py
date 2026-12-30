@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from PySide6.QtGui import QPixmap, QColor, QTransform
-from PySide6.QtCore import Qt, QPointF, QRectF
+from PySide6.QtCore import Qt, QPointF, QRectF, QSize
 from PySide6.QtWidgets import QInputDialog
 
 from oxoria.ui.ui_var import UI_Var
@@ -151,11 +151,30 @@ class CanvasAPI:
                    pixmap: QPixmap,
                    image_item: ImageItem
                    ) -> None:
-        image_item.base_pixmap = pixmap
-        scaled_img = ImageItem.scale_pixmap(pixmap)
-        if image_item.group() is not None:
-            image_item.group().prepareGeometryChange()
-        image_item.setPixmap(scaled_img)
+        """Replace the image, for example with a processed one. It is shown at the same scale as before"""
+        if image_item.unprocessed_pixmap is None:
+            image_item.unprocessed_pixmap = image_item.base_pixmap
+        self._replace_base(image_item, pixmap)
+
+    def restore_unprocessed(self) -> None:
+        """Bring the selected images back to what they were before processing"""
+        for item in self.get_selected():
+            if isinstance(item, ImageItem) and item.unprocessed_pixmap is not None:
+                self._replace_base(item, item.unprocessed_pixmap)
+                item.unprocessed_pixmap = None
+
+    @staticmethod
+    def _replace_base(item: ImageItem, pixmap: QPixmap) -> None:
+        size = item.pixmap().size()
+        if pixmap.size() != item.base_pixmap.size():
+            scale = size.width() / item.base_pixmap.width()
+            size = QSize(max(1, round(pixmap.width() * scale)), max(1, round(pixmap.height() * scale)))
+        if item.group() is not None:
+            item.group().prepareGeometryChange()
+        item.base_pixmap = pixmap
+        item.show_pixmap(pixmap.scaled(size,
+                                       Qt.AspectRatioMode.IgnoreAspectRatio,
+                                       Qt.TransformationMode.SmoothTransformation))
 
     def undo(self) -> None:
         if UI_Var.MAIN_CANVAS is not None:
@@ -225,6 +244,8 @@ class CanvasAPI:
                 target = pivot + mirror.map(self._center_of(item) - pivot)
                 if isinstance(item, ImageItem):
                     item.base_pixmap = item.base_pixmap.transformed(mirror)
+                    if item.unprocessed_pixmap is not None:
+                        item.unprocessed_pixmap = item.unprocessed_pixmap.transformed(mirror)
                     item.show_pixmap(item.pixmap().transformed(mirror))
                     item.setRotation(-item.rotation())
                 self._move_center(item, target)

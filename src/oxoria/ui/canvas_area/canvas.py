@@ -98,8 +98,23 @@ class MainCanvas(QGraphicsView):
             self.pan_start = event.position().toPoint()
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
             event.accept()
+        elif (event.button() == Qt.MouseButton.RightButton
+              and self.select_for_menu(event.position().toPoint())):
+            event.accept()
         else:
             super().mousePressEvent(event)
+
+    def select_for_menu(self, pos: QPoint) -> bool:
+        """Select what is under the mouse, unless it is already part of the selection"""
+        item = self.itemAt(pos)
+        while item is not None and item.parentItem() is not None:
+            item = item.parentItem()
+        if item is None:
+            return False
+        if not item.isSelected():
+            self.scene().clearSelection()
+            item.setSelected(True)
+        return True
 
     def mouseMoveEvent(self, event):
         if self.panning:

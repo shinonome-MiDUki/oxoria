@@ -1,12 +1,11 @@
 # Modified for OXORIA-NUBIUM, 2026. See CHANGES.md.
 import sys
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QPointF
 from PySide6.QtWidgets import (
     QWidget, QMenu, QLineEdit,
     QVBoxLayout, QWidgetAction
 )
-from PySide6.QtGui import QCursor
 
 from oxoria.ui.canvas_area.canvas import MainCanvas
 from oxoria.ui.canvas_area.graphics_item import ImageItem
@@ -25,17 +24,20 @@ class CanvasCtxMenu(MainCanvas):
 
     def menu_ctx(self, pos):
         menu = QMenu()
+        selected_items = self.scene().selectedItems()
         delete_action = menu.addAction("Delete")
+        delete_action.setEnabled(len(selected_items) >= 1)
         delete_action.triggered.connect(lambda: self.delete_images())
         resettrans_action = menu.addAction('Reset Transform')
         resettrans_action.triggered.connect(lambda: self.reset_transform())
         move_layer_up_action = menu.addAction('Move one layer above')
         move_layer_up_action.triggered.connect(lambda: self.move_layer(unit=1))
+        move_layer_up_action.setEnabled(len(selected_items) >= 1)
         move_layer_down_action = menu.addAction('Move one layer below')
         move_layer_down_action.triggered.connect(lambda: self.move_layer(unit=-1))
+        move_layer_down_action.setEnabled(len(selected_items) >= 1)
         grouping_action = menu.addAction('Group items')
         grouping_action.triggered.connect(lambda: self.group_items())
-        selected_items = self.scene().selectedItems()
         grouping_action.setEnabled(len(selected_items) >= 2)
         ungrouping_action = menu.addAction('Ungroup items')
         ungrouping_action.triggered.connect(lambda: self.ungroup_items())
@@ -67,9 +69,11 @@ class CanvasCtxMenu(MainCanvas):
             ('Distribute vertically', lambda: canvas_api.distribute_selected("vertical"))
         ])
         memo_action = menu.addAction('Add memo')
-        memo_action.triggered.connect(lambda: self.add_memo_paper())
+        memo_action.triggered.connect(lambda: self.add_memo_paper(self.mapToScene(pos)))
         menu.addSeparator()
         cv_submenu = menu.addMenu('OpenCV')
+        selected_images = [item for item in canvas_api.get_selected() if isinstance(item, ImageItem)]
+        cv_submenu.setEnabled(len(selected_images) >= 1)
         self.cv_submenu_ctx(cv_submenu)
 
         menu.exec_(self.mapToGlobal(pos))
@@ -86,10 +90,13 @@ class CanvasCtxMenu(MainCanvas):
         tobw_action = submenu.addAction("To Black-White")
         tobw_action.triggered.connect(lambda: self.cv_toblackwhite())
         recovercolor_action = submenu.addAction("Recover Color")
+        recovercolor_action.setEnabled(
+            any(item.unprocessed_pixmap is not None for item in CanvasAPI().get_selected()
+                if isinstance(item, ImageItem)))
         recovercolor_action.triggered.connect(lambda: self.cv_recovercolor())
         denoise_action = submenu.addAction("Denoise")
         denoise_action.triggered.connect(lambda: self.cv_denoise())
-        custom_cv_menu = submenu.addMenu("Custum OpenCV")
+        custom_cv_menu = submenu.addMenu("Custom OpenCV")
         self.custom_cv_submenu_ctx(custom_cv_menu)
 
     def custom_cv_submenu_ctx(self, custom_cv_menu: QMenu):
@@ -123,9 +130,10 @@ class CanvasCtxMenu(MainCanvas):
             current_z = item.zValue()
             item.setZValue(current_z + unit)
 
-    def add_memo_paper(self):
-        cursor_pos = QCursor.pos()
-        memo = MemoItem(pos=cursor_pos)
+    def add_memo_paper(self, scene_pos: QPointF):
+        memo = MemoItem(pos=scene_pos)
+        # In front of everything, since it is often put on an image
+        memo.setZValue(max([0, *(item.zValue() for item in self.scene().items())]))
         self.scene().addItem(memo)
 
     def cv_toblackwhite(self):

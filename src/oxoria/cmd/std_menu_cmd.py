@@ -8,6 +8,7 @@ from PySide6.QtGui import QDesktopServices
 from oxoria.ui.ux_widgets.console_output import OxoriaConsole
 from oxoria.ui.ui_var import UI_Var
 from oxoria.global_var import GBVar
+from oxoria.branding import manual_url
 from oxoria.cmd.canvas_api import CanvasAPI
 from oxoria.cmd.resources_api import ResourcesAPI
 from oxoria.cmd.app_api import AppAPI
@@ -147,6 +148,9 @@ class StdMenuCmd:
         if UI_Var.MAIN_CANVAS is not None:
             UI_Var.MAIN_CANVAS.history.mark_saved()
         self.app_api.quit_app()
+
+    def open_manual(self) -> None:
+        QDesktopServices.openUrl(manual_url())
 
     def open_api_ref(self) -> None:
         api_ref_path = Path(__file__).resolve().parents[1] / "_resources/docs/api_reference.html"

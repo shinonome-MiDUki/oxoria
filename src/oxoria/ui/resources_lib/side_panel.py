@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PySide6.QtWidgets import (
     QWidget,QVBoxLayout, QHBoxLayout, QLineEdit, 
-    QTreeWidget, QTreeWidgetItem,QLabel, QPushButton,
+    QTreeWidget, QTreeWidgetItem,QLabel,
     QComboBox, QMenu, QMessageBox
 )
 from PySide6.QtGui import (
@@ -127,14 +127,8 @@ class SidePanel(QWidget):
         title_label = QLabel("My Resources")
         title_label.setObjectName("titleLabel")
 
-        icon_btn = QPushButton("···")
-        icon_btn.setObjectName("iconBtn")
-        icon_btn.setFixedSize(24, 24)
-        icon_btn.setToolTip("More actions")
-
         tb_layout.addWidget(title_label)
         tb_layout.addStretch()
-        tb_layout.addWidget(icon_btn)
 
         # ── 検索バー ──────────────────────────
         search_frame = QWidget()
@@ -310,16 +304,6 @@ class SidePanel(QWidget):
                     font-size: 11px;
                     font-weight: bold;
                     letter-spacing: 1px;
-                }
-                QPushButton#iconBtn {
-                    background: transparent;
-                    color: #BBBBBB;
-                    border: none;
-                    font-size: 16px;
-                    border-radius: 3px;
-                }
-                QPushButton#iconBtn:hover {
-                    background: #3A3A3A;
                 }
                 QWidget#searchFrame {
                     background: #252526;

@@ -50,12 +50,7 @@ class IoAPI:
             stream.writeDouble(item.rotation())
             stream.writeDouble(item.zValue())
             
-            image = IoAPI._full_size_pixmap(item).toImage()   
-            byte_array = QByteArray()      
-            buffer = QBuffer(byte_array)
-            buffer.open(QIODevice.WriteOnly)
-            image.save(buffer, "PNG")
-            data_bytes = byte_array.data()
+            data_bytes = IoAPI._to_png(IoAPI._full_size_pixmap(item))
             stream.writeUInt32(len(data_bytes))    
             stream.writeBytes(data_bytes) 
 
@@ -76,11 +71,25 @@ class IoAPI:
         stream.writeUInt32(LAYOUT_MAGIC)
         stream.writeUInt32(len(layout))
         stream.writeBytes(layout)
+        # In the order of the entries marked "processed"
+        for item in images:
+            if getattr(item, "unprocessed_pixmap", None) is not None:
+                data_bytes = IoAPI._to_png(item.unprocessed_pixmap)
+                stream.writeUInt32(len(data_bytes))
+                stream.writeBytes(data_bytes)
 
         if stream.status() != QDataStream.Status.Ok or not file.commit():
             file.cancelWriting()
             raise IOError(f"File writing error : {saving_path}")
         main_canvas.history.mark_saved()
+
+    @staticmethod
+    def _to_png(pixmap: QPixmap) -> bytes:
+        byte_array = QByteArray()      
+        buffer = QBuffer(byte_array)
+        buffer.open(QIODevice.WriteOnly)
+        pixmap.toImage().save(buffer, "PNG")
+        return byte_array.data()
 
     @staticmethod
     def _full_size_pixmap(item: QGraphicsPixmapItem) -> QPixmap:
@@ -107,7 +116,8 @@ class IoAPI:
                     "h": item.pixmap().height(),
                     "pointer": getattr(item, "pointer", None),
                     "unedited": (isinstance(item, ImageItem)
-                                 and item.library_key == item.base_pixmap.cacheKey())
+                                 and item.library_key == item.base_pixmap.cacheKey()),
+                    "processed": getattr(item, "unprocessed_pixmap", None) is not None
                 }
             entry["group"] = groups.index(item.group()) if item.group() in groups else None
             entries.append(entry)
@@ -153,6 +163,12 @@ class IoAPI:
             check()
             return bytes(data)
 
+        def read_image() -> QPixmap:
+            pixmap = QPixmap.fromImage(QImage.fromData(read_block()))
+            if pixmap.isNull():
+                raise ValueError("The file is damaged")
+            return pixmap
+
         magic = stream.readUInt32()
         if magic != FILE_MAGIC:
             raise ValueError("Invalid file format (Header error)")
@@ -169,9 +185,7 @@ class IoAPI:
             scale = stream.readDouble()
             rotation = stream.readDouble()
             z_value = stream.readDouble()
-            pixmap = QPixmap.fromImage(QImage.fromData(read_block()))
-            if pixmap.isNull():
-                raise ValueError("The file is damaged")
+            pixmap = read_image()
 
             item = ImageItem(
                 pixmap=pixmap,
@@ -200,6 +214,10 @@ class IoAPI:
         if not stream.atEnd() and stream.readUInt32() == LAYOUT_MAGIC:
             layout = json.loads(read_block())
             items = IoAPI._apply_layout(layout, images, groups)
+            image_entries = [entry for entry in layout["items"] if "memo" not in entry]
+            for item, entry in zip(images, image_entries):
+                if entry.get("processed"):
+                    item.unprocessed_pixmap = read_image()
         return items, [(group, members) for group, members in groups if len(members) >= 2]
 
     @staticmethod

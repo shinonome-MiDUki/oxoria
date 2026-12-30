@@ -6,7 +6,7 @@ from the original project keep working.
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QSettings, QUrl
 
 APP_NAME = "OXORIA-NUBIUM"
 APP_ID = "oxoria-nubium"
@@ -33,6 +33,13 @@ def default_data_dir() -> Path:
     if sys.platform == "darwin":
         return home / "Library/Application Support" / APP_ID
     return home / ".local/share" / APP_ID
+
+
+def manual_url() -> QUrl:
+    folder = Path(sys._MEIPASS if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[2])
+    for manual in (folder / "docs").glob("*.html"):
+        return QUrl.fromLocalFile(str(manual))
+    return QUrl(PROJECT_URL)
 
 
 def licenses_dir() -> Path:

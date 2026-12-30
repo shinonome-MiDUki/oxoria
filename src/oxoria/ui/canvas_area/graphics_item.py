@@ -43,6 +43,8 @@ class ImageItem(QGraphicsPixmapItem):
         self.pointer = None
         # Identifies the unedited library image this item was created from
         self.library_key = None
+        # The image before it was processed, or None if it was not
+        self.unprocessed_pixmap = None
         self.setFlag(QGraphicsPixmapItem.GraphicsItemFlag.ItemIsFocusable, True)
 
         self._place_handles()

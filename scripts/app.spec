@@ -28,6 +28,7 @@ a = Analysis(
         (str(PACKAGE / "_resources"), "oxoria/_resources"),
         (str(PACKAGE / "__main__.py"), "oxoria"),
         (str(ROOT / "build/licenses"), "licenses"),
+        (str(ROOT / "docs"), "docs"),
     ],
     hiddenimports=collect_submodules("oxoria", filter=lambda name: name != "oxoria.search.quantumize"),
     excludes=["oxoria.search.quantumize"],
